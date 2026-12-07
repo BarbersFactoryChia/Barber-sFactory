@@ -1,0 +1,15 @@
+// Cloudflare Workers (plan gratis) con el adaptador OpenNext. Solo para publicar en Cloudflare:
+// el proyecto sigue funcionando igual con `npm run dev` y `npm run build && npm start`.
+// Sin caché incremental en R2: las páginas con datos son dinámicas (cada visita consulta la base).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "barbers-factory",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": { "enabled": true }
+}

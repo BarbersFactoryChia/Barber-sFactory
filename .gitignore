@@ -18,6 +18,11 @@
 *.tsbuildinfo
 next-env.d.ts
 
+# Cloudflare (salida del adaptador y variables locales de wrangler)
+/.open-next/
+/.wrangler/
+.dev.vars*
+
 # Supabase CLI (estado local)
 /supabase/.branches/
 /supabase/.temp/
