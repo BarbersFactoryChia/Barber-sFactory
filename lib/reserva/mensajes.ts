@@ -12,7 +12,7 @@ export function mensajeError(f: FalloReserva): string {
     case "demasiados_intentos":
       return "Hiciste muchos intentos seguidos. Espera unos minutos y vuelve a intentarlo.";
     case "limite_citas":
-      return `Este número ya tiene ${f.maximo ?? 2} citas activas. Para pedir otra, cancela una de ellas o escríbenos por WhatsApp.`;
+      return `Este número ya tiene ${f.maximo ?? 2} citas activas. Para pedir otra, cancela una de ellas o escríbele a tu barbero.`;
     case "servicio_no_disponible":
       return "Uno de los servicios que elegiste ya no está disponible en línea. Elige de nuevo.";
     case "barbero_no_disponible":
@@ -22,7 +22,7 @@ export function mensajeError(f: FalloReserva): string {
     case "no_encontrada":
       return "Este enlace ya no sirve: la cita se canceló, se movió a otra hora o el enlace está incompleto.";
     case "fuera_de_plazo":
-      return "Ya no se puede cambiar en línea porque falta poco para la cita. Escríbenos por WhatsApp.";
+      return "Ya no se puede cambiar en línea porque falta poco para la cita. Escríbele a tu barbero.";
     case "sin_conexion":
       return "No pudimos conectar con la barbería. Revisa tu conexión y vuelve a intentarlo.";
     case "datos_invalidos":
@@ -96,6 +96,15 @@ const DIAS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"] as const;
 export function franja(hora: string): "Mañana" | "Tarde" | "Noche" {
   const h = Number(hora.slice(0, 2));
   return h < 12 ? "Mañana" : h < 18 ? "Tarde" : "Noche";
+}
+
+/**
+ * Enlace para escribirle por WhatsApp al barbero de la cita, con un saludo armado. Null si el
+ * barbero no dejó su número: la barbería no tiene un WhatsApp propio.
+ */
+export function enlaceWhatsappBarbero(cita: ResumenCita, mensaje: string): string | null {
+  if (!cita.barbero.whatsapp) return null;
+  return `https://wa.me/${cita.barbero.whatsapp}?text=${encodeURIComponent(mensaje)}`;
 }
 
 /** Mensaje para guardar la cita en WhatsApp (sin datos del cliente: solo la cita y el enlace). */

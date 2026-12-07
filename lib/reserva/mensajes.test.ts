@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { etiquetaDia, franja, mensajeHoraTomada, textoCuando, textoMinutos, textoParaCompartir, textoPrecio } from "./mensajes";
+import {
+  enlaceWhatsappBarbero,
+  etiquetaDia,
+  franja,
+  mensajeError,
+  mensajeHoraTomada,
+  textoCuando,
+  textoMinutos,
+  textoParaCompartir,
+  textoPrecio,
+} from "./mensajes";
 import type { ResumenCita } from "./tipos";
 
 const cita: ResumenCita = {
@@ -7,7 +17,7 @@ const cita: ResumenCita = {
   fin: "2026-12-12T21:30:00+00:00",
   duracionMin: 60,
   estado: "reservada",
-  barbero: { slug: "barbero-a", nombre: "Barbero A" },
+  barbero: { slug: "barbero-a", nombre: "Barbero A", whatsapp: null },
   servicios: [
     { id: "1", nombre: "Corte", precio: 35000, duracionMin: 40 },
     { id: "2", nombre: "Barba", precio: 20000, duracionMin: 20 },
@@ -52,5 +62,18 @@ describe("textos de la reserva", () => {
     expect(texto).toContain("sábado 12 dic · 3:30 p. m., con Barbero A");
     expect(texto).toContain("Corte + Barba");
     expect(texto).toContain("https://ejemplo.test/cita/abc");
+  });
+});
+
+describe("WhatsApp del barbero", () => {
+  it("el enlace va al número del barbero de la cita, y sin número no hay enlace", () => {
+    expect(enlaceWhatsappBarbero(cita, "Hola")).toBeNull();
+    const conNumero = { ...cita, barbero: { ...cita.barbero, whatsapp: "573990000002" } };
+    expect(enlaceWhatsappBarbero(conNumero, "Hola, ¿todo bien?")).toBe("https://wa.me/573990000002?text=Hola%2C%20%C2%BFtodo%20bien%3F");
+  });
+
+  it("los avisos mandan al barbero, no a un WhatsApp de la barbería", () => {
+    expect(mensajeError({ ok: false, error: "fuera_de_plazo" })).toMatch(/escríbele a tu barbero/i);
+    expect(mensajeError({ ok: false, error: "limite_citas", maximo: 2 })).toMatch(/escríbele a tu barbero/i);
   });
 });

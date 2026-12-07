@@ -503,3 +503,106 @@ describe("equipo", () => {
     expect(r).toEqual([{ debe_cambiar_contrasena: true, barbero: ID.barberoSinAcceso }]);
   });
 });
+
+describe("WhatsApp de cada barbero", () => {
+  it("el dueño lo guarda con el horario y el cliente lo ve en su cita", async () => {
+    await con(DUENO, async () => {
+      await rpc("panel_horario_guardar", { barberoId: ID.barberoA, aceptaReservas: true, whatsapp: "399 000 0002", franjas: [] });
+      const h = await rpc<{ barberos: { id: string; whatsapp: string | null }[] }>("panel_horarios");
+      expect(h.barberos.find((b) => b.id === ID.barberoA)!.whatsapp).toBe("3990000002");
+      expect((await falla("panel_horario_guardar", { barberoId: ID.barberoA, aceptaReservas: true, whatsapp: "12345", franjas: [] })).message).toMatch(
+        /10 dígitos/,
+      );
+      await db.exec("reset role");
+      const cita = await valor<{ barbero: { whatsapp: string | null } }>(db, "select privado.reserva_resumen($1)", [ID.citaA]);
+      expect(cita.barbero.whatsapp).toBe("573990000002");
+      await ser(DUENO);
+      await rpc("panel_horario_guardar", { barberoId: ID.barberoA, aceptaReservas: true, whatsapp: "", franjas: [] });
+      expect((await rpc<{ barberos: { id: string; whatsapp: string | null }[] }>("panel_horarios")).barberos.find((b) => b.id === ID.barberoA)!.whatsapp).toBeNull();
+    });
+  });
+});
+
+describe("servicios y precios", () => {
+  type Servicios = {
+    servicios: { id: string; nombre: string; precio: number; barberos: { barberoId: string; hace: boolean; precio: number | null }[] }[];
+    temporadas: { id: string; nombre: string }[];
+  };
+  const base = { descripcion: "", duracionMin: 30, enReservas: true, soloEnTemporada: false, activo: true };
+  const enFecha = (servicio: string, barbero: string | null, fecha: string) =>
+    valor<{ precio: string; ofrecido: boolean }>(db, "select to_jsonb(x) from privado.servicio_en_fecha($1, $2, $3::date) x", [servicio, barbero, fecha]);
+
+  it("el dueño crea un servicio con lo que cambia por barbero; el barbero no entra", async () => {
+    await con(DUENO, async () => {
+      const r = await rpc<{ id: string }>("panel_servicio_guardar", {
+        ...base,
+        id: null,
+        nombre: "Corte  niño",
+        precio: 25000,
+        barberos: [
+          { barberoId: ID.barberoA, hace: false, precio: null, duracionMin: null },
+          { barberoId: ID.barberoB, hace: true, precio: 28000, duracionMin: 35 },
+          { barberoId: ID.barberoSinAcceso, hace: true, precio: 25000, duracionMin: 30 },
+        ],
+      });
+      const s = (await rpc<Servicios>("panel_servicios")).servicios.find((x) => x.id === r.id)!;
+      expect(s).toMatchObject({ nombre: "Corte niño", precio: 25000 });
+      // Igual al general no se guarda como excepción.
+      expect(s.barberos.map((b) => b.barberoId).sort()).toEqual([ID.barberoA, ID.barberoB].sort());
+      await db.exec("reset role");
+      const hoy = await fechaDesdeHoy(0);
+      expect(await enFecha(r.id, ID.barberoA, hoy)).toMatchObject({ ofrecido: false });
+      expect(Number((await enFecha(r.id, ID.barberoB, hoy)).precio)).toBe(28000);
+      expect(Number((await enFecha(r.id, ID.barberoSinAcceso, hoy)).precio)).toBe(25000);
+      await ser(DUENO);
+      expect((await falla("panel_servicio_guardar", { ...base, id: null, nombre: "corte niño", precio: 1, barberos: [] })).message).toMatch(
+        /ya hay un servicio/i,
+      );
+      expect((await falla("panel_servicio_guardar", { ...base, id: null, nombre: "Otro", precio: 1, duracionMin: 7, barberos: [] })).message).toMatch(
+        /de 5 en 5/,
+      );
+      expect((await falla("panel_servicio_guardar", { ...base, id: null, nombre: "Otro", precio: 10.5, barberos: [] })).message).toMatch(
+        /sin decimales/,
+      );
+    });
+    await con(A, async () => {
+      expect((await falla("panel_servicios")).code).toBe("42501");
+      expect((await falla("panel_servicio_guardar", { ...base, id: ID.corte, nombre: "Corte", precio: 1, barberos: [] })).code).toBe("42501");
+    });
+  });
+
+  it("cambia el precio general de un servicio existente", async () => {
+    await con(DUENO, async () => {
+      await rpc("panel_servicio_guardar", { ...base, id: ID.corte, nombre: "Corte", precio: 38000, duracionMin: 40, barberos: [] });
+      expect((await rpc<Servicios>("panel_servicios")).servicios.find((x) => x.id === ID.corte)!.precio).toBe(38000);
+    });
+  });
+
+  it("una temporada cambia precios y lo que se ofrece, sin cruzarse con otra", async () => {
+    await con(DUENO, async () => {
+      const t = await rpc<{ id: string }>("panel_temporada_guardar", {
+        id: null,
+        nombre: "Diciembre",
+        desde: "2030-12-01",
+        hasta: "2030-12-31",
+        servicios: [
+          { servicioId: ID.corte, disponible: true, precio: 40000 },
+          { servicioId: ID.barba, disponible: false, precio: null },
+        ],
+      });
+      await db.exec("reset role");
+      expect(Number((await enFecha(ID.corte, null, "2030-12-15")).precio)).toBe(40000);
+      expect(await enFecha(ID.barba, null, "2030-12-15")).toMatchObject({ ofrecido: false });
+      expect(Number((await enFecha(ID.corte, null, "2031-01-02")).precio)).toBe(35000);
+      await ser(DUENO);
+      expect(
+        (await falla("panel_temporada_guardar", { id: null, nombre: "Fin de año", desde: "2030-12-24", hasta: "2031-01-06", servicios: [] })).message,
+      ).toMatch(/se cruzan/);
+      expect(
+        (await falla("panel_temporada_guardar", { id: null, nombre: "Al revés", desde: "2031-02-10", hasta: "2031-02-01", servicios: [] })).message,
+      ).toMatch(/posterior/);
+      await rpc("panel_temporada_borrar", { id: t.id });
+      expect((await rpc<Servicios>("panel_servicios")).temporadas).toEqual([]);
+    });
+  });
+});

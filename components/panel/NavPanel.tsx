@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 type Props = { dueno: boolean };
 
-/** Secciones del panel; la del dueño (horarios, equipo) solo la ve él. */
+/** Secciones del panel; las del dueño (horarios, servicios, equipo) solo las ve él. */
 export function NavPanel({ dueno }: Props) {
   const ruta = usePathname();
   const enlaces = [
@@ -13,6 +13,7 @@ export function NavPanel({ dueno }: Props) {
     ...(dueno
       ? [
           { href: "/panel/horarios", nombre: "Horarios", activo: ruta.startsWith("/panel/horarios") },
+          { href: "/panel/servicios", nombre: "Servicios", activo: ruta.startsWith("/panel/servicios") },
           { href: "/panel/equipo", nombre: "Equipo", activo: ruta.startsWith("/panel/equipo") },
         ]
       : []),

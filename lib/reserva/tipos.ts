@@ -40,7 +40,8 @@ export type ResumenCita = {
   fin: string;
   duracionMin: number;
   estado: "reservada" | "en_curso" | "completada" | "no_llego" | "cancelada";
-  barbero: { slug: string; nombre: string };
+  /** whatsapp: 57 + 10 dígitos, o null si el barbero no lo dejó. */
+  barbero: { slug: string; nombre: string; whatsapp: string | null };
   servicios: { id: string; nombre: string; precio: Pesos; duracionMin: number }[];
   total: Pesos;
   cambiosHasta: string;

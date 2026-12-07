@@ -110,7 +110,15 @@ export type VentaCobrada = {
 };
 
 export type Franja = { dia: number; inicio: string; fin: string };
-export type HorarioBarbero = { id: Id; nombre: string; slug: string; aceptaReservas: boolean; franjas: Franja[] };
+/** whatsapp: 10 dígitos, o null si el barbero no lo dejó. */
+export type HorarioBarbero = {
+  id: Id;
+  nombre: string;
+  slug: string;
+  aceptaReservas: boolean;
+  whatsapp: string | null;
+  franjas: Franja[];
+};
 
 export type UsuarioEquipo = {
   id: Id;
@@ -123,6 +131,34 @@ export type UsuarioEquipo = {
   soyYo: boolean;
 };
 export type Equipo = { usuarios: UsuarioEquipo[]; barberosSinUsuario: { id: Id; nombre: string }[] };
+
+/** Servicios en el panel del dueño. Precio y duración en null: los generales. */
+export type ServicioPanel = {
+  id: Id;
+  nombre: string;
+  descripcion: string | null;
+  precio: number;
+  duracionMin: number;
+  enReservas: boolean;
+  soloEnTemporada: boolean;
+  activo: boolean;
+  /** Solo los barberos con algo distinto del general. */
+  barberos: { barberoId: Id; hace: boolean; precio: number | null; duracionMin: number | null }[];
+};
+export type TemporadaPanel = {
+  id: Id;
+  nombre: string;
+  desde: string;
+  hasta: string;
+  /** Solo los servicios que cambian en la temporada. */
+  servicios: { servicioId: Id; precio: number | null; disponible: boolean }[];
+};
+export type CatalogoPanel = {
+  hoy: string;
+  barberos: { id: Id; nombre: string }[];
+  servicios: ServicioPanel[];
+  temporadas: TemporadaPanel[];
+};
 
 /** Resultado de una acción del panel. El mensaje de error ya está listo para mostrarse. */
 export type Resultado<T> = { ok: true; datos: T } | { ok: false; error: string };

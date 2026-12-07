@@ -4,12 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { cancelar, mover } from "@/app/reservar/acciones";
-import { enlaceWhatsappNegocio } from "@/config/brand";
 import { formatearPesos } from "@/lib/dinero";
-import { mensajeError, mensajeHoraTomada, textoCuando, textoMinutos } from "@/lib/reserva/mensajes";
+import { enlaceWhatsappBarbero, mensajeError, mensajeHoraTomada, textoCuando, textoMinutos } from "@/lib/reserva/mensajes";
 import type { HoraLibre, RespuestaCancelar, RespuestaCita, ResumenCita } from "@/lib/reserva/tipos";
 import { fechaNegocio, formatearHora } from "@/lib/tiempo";
 import { AccionesCita } from "./AccionesCita";
+import { EscribirleAlBarbero } from "./EscribirleAlBarbero";
 import { SelectorHora } from "./SelectorHora";
 import { TarjetaCita } from "./Tarjeta";
 import { useHorasLibres } from "./useHorasLibres";
@@ -45,7 +45,10 @@ export function GestionCita({ token, citaInicial, recienMovida }: Props) {
   const hoy = fechaNegocio(new Date());
 
   const activa = cita.estado === "reservada";
-  const whatsapp = enlaceWhatsappNegocio(`Hola, tengo una cita el ${textoCuando(cita.inicio)} y necesito cambiarla.`);
+  const whatsapp = enlaceWhatsappBarbero(
+    cita,
+    `Hola, ${cita.barbero.nombre}. Tengo una cita contigo el ${textoCuando(cita.inicio)} y necesito cambiarla.`,
+  );
 
   function abrirMover() {
     setFallo(null);
@@ -254,7 +257,7 @@ export function GestionCita({ token, citaInicial, recienMovida }: Props) {
             <>
               {" "}
               <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="font-bold underline underline-offset-4">
-                Escríbenos por WhatsApp
+                Escríbele a {cita.barbero.nombre} por WhatsApp
               </a>
               .
             </>
@@ -267,6 +270,8 @@ export function GestionCita({ token, citaInicial, recienMovida }: Props) {
       )}
 
       {activa && recienMovida && <AccionesCita cita={cita} enlace={`/cita/${token}`} />}
+
+      {activa && cita.puedeCambiar && <EscribirleAlBarbero cita={cita} />}
 
       {!activa && (
         <Link href="/reservar" className={"flex items-center justify-center " + botonPrincipal}>

@@ -20,8 +20,6 @@ export const marca = {
    * si cambia, los QR ya impresos dejan de funcionar.
    */
   sitio: "https://barbers-factory.barbersfactorychia.workers.dev",
-  /** WhatsApp del negocio en formato internacional sin "+" (57 + 10 dígitos). Pendiente de confirmar. */
-  whatsapp: null as string | null,
   /** Usuario de Instagram sin "@". Pendiente de confirmar. */
   instagram: null as string | null,
 
@@ -70,9 +68,3 @@ export const marca = {
 } as const;
 
 export type Marca = typeof marca;
-
-/** Enlace de WhatsApp al negocio con un mensaje armado, o null si aún no hay número configurado. */
-export function enlaceWhatsappNegocio(mensaje: string): string | null {
-  if (!marca.whatsapp) return null;
-  return `https://wa.me/${marca.whatsapp}?text=${encodeURIComponent(mensaje)}`;
-}

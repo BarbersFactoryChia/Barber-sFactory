@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useId, useState, useTransition } from "react";
 import { guardarHorario } from "@/app/panel/acciones";
 import type { Franja, HorarioBarbero } from "@/lib/panel/tipos";
+import { esCelularColombiano, formatearTelefono, normalizarTelefono } from "@/lib/telefono";
 import { Aviso } from "./Aviso";
-import { botonPrincipal, botonSecundario, campo } from "./estilos";
+import { botonPrincipal, botonSecundario, campo, etiqueta } from "./estilos";
 
 // Lunes primero, domingo al final.
 const DIAS = [
@@ -18,7 +19,7 @@ const DIAS = [
   { n: 0, nombre: "Domingo" },
 ] as const;
 
-/** Horario semanal de cada barbero; sin franjas ese día, descansa. */
+/** Horario semanal de cada barbero (sin franjas ese día, descansa), su reserva en línea y su WhatsApp. */
 export function EditorHorarios({ barberos }: { barberos: HorarioBarbero[] }) {
   if (barberos.length === 0) return <Aviso tipo="aviso">No hay barberos activos.</Aviso>;
   return (
@@ -34,6 +35,7 @@ function HorarioDeBarbero({ barbero }: { barbero: HorarioBarbero }) {
   const id = useId();
   const [franjas, setFranjas] = useState<Franja[]>(barbero.franjas);
   const [acepta, setAcepta] = useState(barbero.aceptaReservas);
+  const [whatsapp, setWhatsapp] = useState(formatearTelefono(barbero.whatsapp));
   const [mensaje, setMensaje] = useState<{ tipo: "error" | "correcto"; texto: string } | null>(null);
   const [pendiente, iniciar] = useTransition();
 
@@ -55,9 +57,13 @@ function HorarioDeBarbero({ barbero }: { barbero: HorarioBarbero }) {
       setMensaje({ tipo: "error", texto: "Completa las horas de todas las franjas." });
       return;
     }
+    if (whatsapp.trim() && !esCelularColombiano(whatsapp)) {
+      setMensaje({ tipo: "error", texto: "El WhatsApp debe ser un celular de 10 dígitos que empiece por 3." });
+      return;
+    }
     iniciar(async () => {
-      const r = await guardarHorario({ barberoId: barbero.id, aceptaReservas: acepta, franjas });
-      setMensaje(r.ok ? { tipo: "correcto", texto: "Horario guardado." } : { tipo: "error", texto: r.error });
+      const r = await guardarHorario({ barberoId: barbero.id, aceptaReservas: acepta, whatsapp: normalizarTelefono(whatsapp), franjas });
+      setMensaje(r.ok ? { tipo: "correcto", texto: "Guardado." } : { tipo: "error", texto: r.error });
     });
   }
 
@@ -83,6 +89,24 @@ function HorarioDeBarbero({ barbero }: { barbero: HorarioBarbero }) {
         />
         Recibe reservas en línea
       </label>
+      <div className="max-w-xs">
+        <label htmlFor={`${id}-whatsapp`} className={etiqueta}>
+          WhatsApp
+        </label>
+        <input
+          id={`${id}-whatsapp`}
+          type="tel"
+          inputMode="numeric"
+          autoComplete="off"
+          maxLength={16}
+          value={whatsapp}
+          onChange={(e) => {
+            setMensaje(null);
+            setWhatsapp(e.target.value);
+          }}
+          className={`${campo} cifras`}
+        />
+      </div>
       <ul className="divide-y divide-concreto">
         {DIAS.map((d) => {
           const lista = delDia(d.n);
@@ -153,6 +177,7 @@ function HorarioDeBarbero({ barbero }: { barbero: HorarioBarbero }) {
           onClick={() => {
             setFranjas(barbero.franjas);
             setAcepta(barbero.aceptaReservas);
+            setWhatsapp(formatearTelefono(barbero.whatsapp));
             setMensaje(null);
           }}
           className={botonSecundario}
@@ -160,7 +185,7 @@ function HorarioDeBarbero({ barbero }: { barbero: HorarioBarbero }) {
           Deshacer
         </button>
         <button type="button" disabled={pendiente} onClick={guardar} className={`${botonPrincipal} flex-1`}>
-          {pendiente ? "Guardando…" : "Guardar horario"}
+          {pendiente ? "Guardando…" : "Guardar"}
         </button>
       </div>
     </section>

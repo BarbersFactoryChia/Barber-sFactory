@@ -5,7 +5,6 @@ import { useEffect, useRef, useState, useTransition, type FormEvent } from "reac
 import { reservar } from "@/app/reservar/acciones";
 import { Logo } from "@/components/marca/Logo";
 import { MangoNavaja } from "@/components/marca/MangoNavaja";
-import { enlaceWhatsappNegocio } from "@/config/brand";
 import { formatearPesos } from "@/lib/dinero";
 import { campoConError } from "@/lib/reserva/entradas";
 import {
@@ -19,6 +18,7 @@ import {
 } from "@/lib/reserva/mensajes";
 import type { CampoFormulario, Catalogo, HoraLibre, RespuestaCita, ResumenCita } from "@/lib/reserva/tipos";
 import { AccionesCita } from "./AccionesCita";
+import { EscribirleAlBarbero } from "./EscribirleAlBarbero";
 import { SelectorHora } from "./SelectorHora";
 import { TarjetaCita } from "./Tarjeta";
 import { useHorasLibres } from "./useHorasLibres";
@@ -174,7 +174,6 @@ export function FlujoReserva({ catalogo, barberoFijo }: Props) {
     desde: seleccion.reduce((t, s) => t + s.minutos.desde, 0),
     hasta: seleccion.reduce((t, s) => t + s.minutos.hasta, 0),
   };
-  const whatsappNegocio = enlaceWhatsappNegocio("Hola, quiero reservar una cita.");
 
   return (
     <div className="mx-auto max-w-md px-4 pb-40 pt-4">
@@ -426,16 +425,7 @@ export function FlujoReserva({ catalogo, barberoFijo }: Props) {
         <div className="mt-5 space-y-5">
           <TarjetaCita cita={resultado.cita} />
           <AccionesCita cita={resultado.cita} enlace={resultado.enlace} />
-          {whatsappNegocio && (
-            <a
-              href={whatsappNegocio}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="toque flex items-center justify-center font-bold underline underline-offset-4"
-            >
-              Escribir a la barbería
-            </a>
-          )}
+          <EscribirleAlBarbero cita={resultado.cita} />
           <button type="button" onClick={otraReserva} className="toque w-full font-bold underline underline-offset-4">
             Hacer otra reserva
           </button>

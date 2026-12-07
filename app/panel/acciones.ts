@@ -198,11 +198,54 @@ export async function guardarHorario(datos: unknown): Promise<Resultado<null>> {
     z.object({
       barberoId: id,
       aceptaReservas: z.boolean(),
+      whatsapp: z.string().max(20),
       franjas: z.array(z.object({ dia: z.number().int().min(0).max(6), inicio: hora, fin: hora })).max(28),
     }),
     datos,
     "panel_horario_guardar",
   );
+}
+
+// --- Servicios y temporadas (solo el dueño; la base lo verifica) ----------
+
+const minutos = z.number().int().min(5).max(480);
+
+export async function guardarServicio(datos: unknown): Promise<Resultado<{ id: string }>> {
+  return ejecutar(
+    z.object({
+      id: id.nullable(),
+      nombre: texto(80),
+      descripcion: texto(300),
+      precio: pesos,
+      duracionMin: minutos,
+      enReservas: z.boolean(),
+      soloEnTemporada: z.boolean(),
+      activo: z.boolean(),
+      barberos: z
+        .array(z.object({ barberoId: id, hace: z.boolean(), precio: pesos.nullable(), duracionMin: minutos.nullable() }))
+        .max(50),
+    }),
+    datos,
+    "panel_servicio_guardar",
+  );
+}
+
+export async function guardarTemporada(datos: unknown): Promise<Resultado<{ id: string }>> {
+  return ejecutar(
+    z.object({
+      id: id.nullable(),
+      nombre: texto(60),
+      desde: fecha,
+      hasta: fecha,
+      servicios: z.array(z.object({ servicioId: id, disponible: z.boolean(), precio: pesos.nullable() })).max(200),
+    }),
+    datos,
+    "panel_temporada_guardar",
+  );
+}
+
+export async function borrarTemporada(temporadaId: unknown): Promise<Resultado<null>> {
+  return ejecutar(z.object({ id }), { id: temporadaId }, "panel_temporada_borrar");
 }
 
 export async function crearUsuario(datos: unknown): Promise<Resultado<{ usuario: string; contrasena: string }>> {

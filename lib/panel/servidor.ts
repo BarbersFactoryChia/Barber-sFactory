@@ -29,7 +29,11 @@ export type FuncionPanel =
   | "panel_cobro_preparar"
   | "panel_cobrar"
   | "panel_caja_abrir"
-  | "panel_equipo";
+  | "panel_equipo"
+  | "panel_servicios"
+  | "panel_servicio_guardar"
+  | "panel_temporada_guardar"
+  | "panel_temporada_borrar";
 
 export type FalloPanel = { ok: false; error: string; tipo: "validacion" | "permiso" | "sesion" | "conexion" };
 export type RespuestaPanel<T> = { ok: true; datos: T } | FalloPanel;
