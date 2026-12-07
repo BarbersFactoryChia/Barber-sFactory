@@ -3,7 +3,7 @@
 // Sin caché incremental en R2: las páginas con datos son dinámicas (cada visita consulta la base).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "barbers-factory",
+  "name": "reservas",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],

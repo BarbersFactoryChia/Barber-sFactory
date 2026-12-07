@@ -19,7 +19,7 @@ export const marca = {
    * Dirección pública del sitio. Va en los códigos QR impresos y en las imágenes para compartir:
    * si cambia, los QR ya impresos dejan de funcionar.
    */
-  sitio: "https://barbers-factory.barbersfactorychia.workers.dev",
+  sitio: "https://reservas.barbersfactory.workers.dev",
   /** Usuario de Instagram sin "@". Pendiente de confirmar. */
   instagram: null as string | null,
 

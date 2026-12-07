@@ -22,8 +22,8 @@ function leer(filas: string[], escala = 4): string | undefined {
 
 describe("códigos QR de la reserva", () => {
   it("arma los enlaces con la dirección pública", () => {
-    expect(enlaceReserva()).toBe("https://barbers-factory.barbersfactorychia.workers.dev/reservar");
-    expect(enlaceReserva("barbero-a")).toBe("https://barbers-factory.barbersfactorychia.workers.dev/reservar/barbero-a");
+    expect(enlaceReserva()).toBe("https://reservas.barbersfactory.workers.dev/reservar");
+    expect(enlaceReserva("barbero-a")).toBe("https://reservas.barbersfactory.workers.dev/reservar/barbero-a");
   });
 
   it("un lector de QR lee el enlace exacto", () => {
