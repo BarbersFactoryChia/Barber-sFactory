@@ -10,8 +10,10 @@ import { cookies } from "next/headers";
 import { envSupabase } from "@/lib/env";
 
 export async function clienteServidor(): Promise<SupabaseClient> {
-  const env = envSupabase();
+  // Primero las cookies: así Next sabe que la página depende de la petición y no intenta
+  // generarla en el build, aunque ahí falten las variables.
   const almacen = await cookies();
+  const env = envSupabase();
   return createServerClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
     cookies: {
       getAll() {
