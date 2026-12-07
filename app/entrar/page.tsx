@@ -4,9 +4,16 @@ import { entrarDemo } from "@/app/panel/acciones";
 import { Logo } from "@/components/marca/Logo";
 import { FormularioEntrar } from "@/components/panel/FormularioEntrar";
 import { botonSecundario } from "@/components/panel/estilos";
+import { envSupabase } from "@/lib/env";
 import { yo } from "@/lib/panel/servidor";
 
 export const metadata: Metadata = { title: "Entrar", robots: { index: false, follow: false } };
+
+/** Dirección y llave publicable (pública por diseño), leídas en el servidor al abrir la página. */
+function conexionSupabase() {
+  const env = envSupabase();
+  return { url: env.NEXT_PUBLIC_SUPABASE_URL, llave: env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY };
+}
 
 export default async function Entrar() {
   if (await yo()) redirect("/panel");
@@ -35,7 +42,7 @@ export default async function Entrar() {
           ))}
         </div>
       ) : (
-        <FormularioEntrar />
+        <FormularioEntrar supabase={conexionSupabase()} />
       )}
     </main>
   );

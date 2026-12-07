@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { clienteNavegador } from "@/lib/supabase/navegador";
+import { clienteNavegador, type ConexionSupabase } from "@/lib/supabase/navegador";
 import { correoDeUsuario, esUsuarioValido } from "@/lib/panel/usuario";
 import { Aviso } from "./Aviso";
 import { botonPrincipal, campo, etiqueta } from "./estilos";
@@ -13,7 +13,7 @@ const INCORRECTOS = "Usuario o contraseña incorrectos.";
  * Entrada al panel con usuario y contraseña. Se envía desde el navegador directo a Supabase, que
  * limita los intentos por dirección IP; la contraseña no pasa por el servidor de la app.
  */
-export function FormularioEntrar() {
+export function FormularioEntrar({ supabase }: { supabase: ConexionSupabase }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -34,7 +34,7 @@ export function FormularioEntrar() {
     setEnviando(true);
     setError(null);
     try {
-      const { error: fallo } = await clienteNavegador().auth.signInWithPassword({
+      const { error: fallo } = await clienteNavegador(supabase).auth.signInWithPassword({
         email: correoDeUsuario(usuario),
         password: contrasena,
       });

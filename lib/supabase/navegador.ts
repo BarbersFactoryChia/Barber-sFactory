@@ -1,17 +1,18 @@
 /**
  * Cliente de Supabase para componentes de cliente. Usa la llave publicable y la sesión del usuario:
  * todo lo que lea pasa por las políticas RLS. Un visitante sin sesión no puede leer ninguna tabla.
+ *
+ * La dirección y la llave las entrega la página desde el servidor al abrirla, en vez de quedar
+ * fijadas en el JavaScript durante el build: así basta con tenerlas en las variables del Worker.
  */
 import { createBrowserClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { envSupabase } from "@/lib/env";
+
+export type ConexionSupabase = { url: string; llave: string };
 
 let cliente: SupabaseClient | undefined;
 
-export function clienteNavegador(): SupabaseClient {
-  if (!cliente) {
-    const env = envSupabase();
-    cliente = createBrowserClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
-  }
+export function clienteNavegador({ url, llave }: ConexionSupabase): SupabaseClient {
+  cliente ??= createBrowserClient(url, llave);
   return cliente;
 }
