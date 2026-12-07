@@ -4,13 +4,13 @@
  */
 import { createBrowserClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { envPublico } from "@/lib/env";
+import { envSupabase } from "@/lib/env";
 
 let cliente: SupabaseClient | undefined;
 
 export function clienteNavegador(): SupabaseClient {
   if (!cliente) {
-    const env = envPublico();
+    const env = envSupabase();
     cliente = createBrowserClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
   }
   return cliente;

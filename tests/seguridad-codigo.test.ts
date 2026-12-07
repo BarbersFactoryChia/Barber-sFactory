@@ -47,6 +47,10 @@ describe("claves secretas", () => {
       "lib/supabase/servidor.ts",
       "lib/reserva/servidor.ts",
       "lib/reserva/demo.ts",
+      "lib/demo/base.ts",
+      "lib/panel/servidor.ts",
+      "lib/panel/equipo.ts",
+      "lib/panel/demo.ts",
       "lib/registro.ts",
     ]) {
       expect(readFileSync(path.join(RAIZ, archivo), "utf8"), archivo).toMatch(/^import "server-only";$/m);
@@ -57,7 +61,7 @@ describe("claves secretas", () => {
     const deCliente = archivos.filter((a) => /^["']use client["']/m.test(readFileSync(a, "utf8")));
     for (const archivo of deCliente) {
       expect(readFileSync(archivo, "utf8"), relativa(archivo)).not.toMatch(
-        /from ["']@\/lib\/(env\.servidor|supabase\/admin|supabase\/servidor|reserva\/servidor|reserva\/demo|registro)["']/,
+        /from ["']@\/lib\/(env\.servidor|supabase\/admin|supabase\/servidor|reserva\/servidor|reserva\/demo|demo\/base|panel\/servidor|panel\/equipo|panel\/demo|registro)["']/,
       );
     }
   });
@@ -71,11 +75,31 @@ describe("claves secretas", () => {
   });
 
   it("el modo de demostración solo se activa en desarrollo", () => {
-    const servidor = readFileSync(path.join(RAIZ, "lib/reserva/servidor.ts"), "utf8");
-    const usos = servidor.match(/RESERVA_DEMO/g) ?? [];
-    const protegidos = servidor.match(/process\.env\.NODE_ENV === "development" && process\.env\.RESERVA_DEMO === "1"/g) ?? [];
-    expect(usos.length).toBeGreaterThan(0);
-    expect(protegidos.length).toBe(usos.length);
+    // Cada mención de RESERVA_DEMO en la app va junto a NODE_ENV === "development", para que el
+    // build de producción elimine la rama (y con ella la base en memoria y la sesión simulada).
+    const conDemo = archivos
+      .map(relativa)
+      .filter((a) => /^(app|components|lib|proxy\.ts)/.test(a) && !a.endsWith(".test.ts"))
+      .filter((a) => /RESERVA_DEMO/.test(readFileSync(path.join(RAIZ, a), "utf8")));
+    expect(conDemo).toEqual(
+      expect.arrayContaining(["lib/reserva/servidor.ts", "lib/panel/servidor.ts", "lib/panel/equipo.ts", "app/panel/acciones.ts", "proxy.ts"]),
+    );
+    for (const archivo of conDemo) {
+      const texto = readFileSync(path.join(RAIZ, archivo), "utf8");
+      const usos = texto.match(/RESERVA_DEMO/g) ?? [];
+      const protegidos = texto.match(/process\.env\.NODE_ENV === "development" && process\.env\.RESERVA_DEMO === "1"/g) ?? [];
+      expect(protegidos.length, archivo).toBe(usos.length);
+    }
+  });
+
+  it("los módulos de demostración solo se cargan dentro de esa rama", () => {
+    // Importarlos arriba del archivo los metería en el build de producción.
+    for (const archivo of archivos.map(relativa).filter((a) => /^(app|components|lib|proxy\.ts)/.test(a))) {
+      if (/^lib\/(reserva|panel|demo)\/(demo|base)\.ts$/.test(archivo)) continue;
+      expect(readFileSync(path.join(RAIZ, archivo), "utf8"), archivo).not.toMatch(
+        /^import .* from ["'](@\/lib\/(reserva\/demo|panel\/demo|demo\/base)|\.\/demo)["'];?$/m,
+      );
+    }
   });
 });
 

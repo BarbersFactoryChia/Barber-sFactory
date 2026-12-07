@@ -7,10 +7,10 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
-import { envPublico } from "@/lib/env";
+import { envSupabase } from "@/lib/env";
 
 export async function clienteServidor(): Promise<SupabaseClient> {
-  const env = envPublico();
+  const env = envSupabase();
   const almacen = await cookies();
   return createServerClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
     cookies: {

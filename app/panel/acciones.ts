@@ -1,0 +1,237 @@
+"use server";
+/**
+ * Acciones del panel. Son peticiones POST que cualquiera puede enviar, así que:
+ *   - la forma de lo que llega se valida aquí;
+ *   - quién es y qué puede hacer lo decide la base con la sesión de la persona (funciones panel_*);
+ *   - las cuentas del equipo pasan por lib/panel/equipo.ts, que primero pregunta a la base si
+ *     quien lo pide es el dueño.
+ */
+import { refresh } from "next/cache";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import * as equipo from "@/lib/panel/equipo";
+import { aResultado, llamarPanel } from "@/lib/panel/servidor";
+import type {
+  CitaPanel,
+  ClienteBuscado,
+  ClienteCobro,
+  HorasPanel,
+  PreparacionCobro,
+  Resultado,
+  VentaCobrada,
+} from "@/lib/panel/tipos";
+import { textoPolitica, VERSION_POLITICA } from "@/lib/reserva/politica";
+import { clienteServidor } from "@/lib/supabase/servidor";
+
+const INVALIDO: Resultado<never> = { ok: false, error: "Revisa los datos e intenta otra vez." };
+
+const id = z.uuid();
+const fecha = z.iso.date();
+const instante = z.iso.datetime({ offset: true });
+const pesos = z.number().int().min(0).max(100_000_000);
+const texto = (max: number) => z.string().trim().max(max);
+
+/** Valida la entrada, llama la función de la base y, si cambió algo, vuelve a pintar la página. */
+async function ejecutar<T>(
+  esquema: z.ZodType,
+  datos: unknown,
+  funcion: Parameters<typeof llamarPanel>[0],
+  repintar = true,
+): Promise<Resultado<T>> {
+  const entrada = esquema.safeParse(datos);
+  if (!entrada.success) return INVALIDO;
+  const r = aResultado(await llamarPanel<T>(funcion, entrada.data as Record<string, unknown>));
+  if (r.ok && repintar) refresh();
+  return r;
+}
+
+// --- Sesión ---------------------------------------------------------------
+
+export async function salir(): Promise<void> {
+  if (process.env.NODE_ENV === "development" && process.env.RESERVA_DEMO === "1") {
+    const { COOKIE_DEMO } = await import("@/lib/panel/demo");
+    (await cookies()).delete(COOKIE_DEMO);
+    redirect("/entrar");
+  }
+  const supabase = await clienteServidor();
+  await supabase.auth.signOut({ scope: "local" });
+  redirect("/entrar");
+}
+
+/** Solo en el modo de demostración local: entra como uno de los usuarios ficticios. */
+export async function entrarDemo(usuarioId: unknown): Promise<void> {
+  if (process.env.NODE_ENV === "development" && process.env.RESERVA_DEMO === "1") {
+    const { COOKIE_DEMO, USUARIOS_DEMO } = await import("@/lib/panel/demo");
+    if (!USUARIOS_DEMO.some((u) => u.id === usuarioId)) return;
+    (await cookies()).set(COOKIE_DEMO, String(usuarioId), { httpOnly: true, sameSite: "lax", path: "/" });
+    redirect("/panel");
+  }
+}
+
+export async function cambiarContrasena(nueva: unknown, repetida: unknown): Promise<Resultado<null>> {
+  if (typeof nueva !== "string" || typeof repetida !== "string") return INVALIDO;
+  return equipo.cambiarMiContrasena(nueva, repetida);
+}
+
+// --- Agenda ---------------------------------------------------------------
+
+export async function accionCita(datos: unknown): Promise<Resultado<{ cita: CitaPanel }>> {
+  return ejecutar(
+    z.object({ citaId: id, accion: z.enum(["iniciar", "no_llego", "cancelar", "deshacer"]), motivo: texto(300).optional() }),
+    datos,
+    "panel_cita_accion",
+  );
+}
+
+export async function horasLibres(datos: unknown): Promise<Resultado<HorasPanel>> {
+  return ejecutar(
+    z.union([
+      z.object({ citaId: id, barberoId: id.optional(), fecha }),
+      z.object({ servicios: z.array(id).min(1).max(5), barberoId: id.optional(), fecha }),
+    ]),
+    datos,
+    "panel_horas",
+    false,
+  );
+}
+
+export async function agendarCita(datos: unknown): Promise<Resultado<{ cita: CitaPanel }>> {
+  return ejecutar(
+    z.object({
+      barberoId: id.optional(),
+      clienteId: id,
+      servicios: z.array(id).min(1).max(5),
+      inicio: instante,
+      notas: texto(300).optional(),
+    }),
+    datos,
+    "panel_cita_crear",
+  );
+}
+
+export async function moverCita(datos: unknown): Promise<Resultado<{ cita: CitaPanel }>> {
+  return ejecutar(z.object({ citaId: id, inicio: instante, barberoId: id.optional() }), datos, "panel_cita_mover");
+}
+
+export async function crearBloqueo(datos: unknown): Promise<Resultado<{ id: string }>> {
+  return ejecutar(
+    z.object({ barberoId: id.nullable(), inicio: instante, fin: instante, motivo: texto(200).min(1) }),
+    datos,
+    "panel_bloqueo_crear",
+  );
+}
+
+export async function quitarBloqueo(bloqueoId: unknown): Promise<Resultado<null>> {
+  return ejecutar(z.object({ bloqueoId: id }), { bloqueoId }, "panel_bloqueo_quitar");
+}
+
+// --- Clientes en el mostrador --------------------------------------------
+
+export async function buscarClientes(q: unknown): Promise<Resultado<{ clientes: ClienteBuscado[] }>> {
+  return ejecutar(z.object({ q: texto(80) }), { q }, "panel_clientes_buscar", false);
+}
+
+export async function crearCliente(datos: unknown): Promise<Resultado<{ cliente: ClienteCobro }>> {
+  return ejecutar(z.object({ nombre: texto(80), telefono: texto(20).optional() }), datos, "panel_cliente_crear", false);
+}
+
+export async function registrarAutorizacion(datos: unknown): Promise<Resultado<{ autorizacion: string }>> {
+  const entrada = z.object({ clienteId: id, decision: z.enum(["otorgada", "denegada"]) }).safeParse(datos);
+  if (!entrada.success) return INVALIDO;
+  return aResultado(
+    await llamarPanel("panel_autorizacion", {
+      ...entrada.data,
+      politica: { version: VERSION_POLITICA, texto: textoPolitica() },
+    }),
+  );
+}
+
+// --- Cobro y caja ---------------------------------------------------------
+
+export async function prepararCobro(datos: unknown): Promise<Resultado<PreparacionCobro>> {
+  return ejecutar(
+    z.object({ citaId: id.optional(), barberoId: id.optional(), clienteId: id.optional() }),
+    datos,
+    "panel_cobro_preparar",
+    false,
+  );
+}
+
+const linea = z.union([
+  z.object({ tipo: z.literal("servicio"), servicioId: id, precio: pesos, motivoPrecio: texto(200).optional() }),
+  z.object({
+    tipo: z.literal("producto"),
+    productoId: id,
+    cantidad: z.number().int().min(1).max(100),
+    precio: pesos,
+    motivoPrecio: texto(200).optional(),
+  }),
+]);
+
+export async function cobrar(datos: unknown): Promise<Resultado<{ venta: VentaCobrada }>> {
+  return ejecutar(
+    z.object({
+      citaId: id.optional(),
+      barberoId: id.optional(),
+      clienteId: id.optional(),
+      lineas: z.array(linea).min(1).max(30),
+      propina: z.object({ monto: pesos, metodoPagoId: id }).optional(),
+      pagos: z.array(z.object({ metodoPagoId: id, monto: pesos })).min(1).max(4),
+      vale: z.object({ monto: pesos }).optional(),
+    }),
+    datos,
+    "panel_cobrar",
+    false,
+  );
+}
+
+export async function abrirCaja(base: unknown): Promise<Resultado<{ id: string }>> {
+  return ejecutar(z.object({ base: pesos }), { base }, "panel_caja_abrir", false);
+}
+
+// --- Horarios y equipo (solo el dueño; la base lo verifica) --------------
+
+export async function guardarHorario(datos: unknown): Promise<Resultado<null>> {
+  const hora = z.string().regex(/^\d{2}:\d{2}$/);
+  return ejecutar(
+    z.object({
+      barberoId: id,
+      aceptaReservas: z.boolean(),
+      franjas: z.array(z.object({ dia: z.number().int().min(0).max(6), inicio: hora, fin: hora })).max(28),
+    }),
+    datos,
+    "panel_horario_guardar",
+  );
+}
+
+export async function crearUsuario(datos: unknown): Promise<Resultado<{ usuario: string; contrasena: string }>> {
+  const entrada = z
+    .object({
+      nombre: texto(80),
+      usuario: texto(30),
+      dueno: z.boolean(),
+      barbero: z.union([z.object({ id }), z.object({ nuevo: z.literal(true) }), z.null()]),
+    })
+    .safeParse(datos);
+  if (!entrada.success) return INVALIDO;
+  const r = await equipo.crearUsuario(entrada.data);
+  if (r.ok) refresh();
+  return r;
+}
+
+export async function restablecerContrasena(usuarioId: unknown): Promise<Resultado<{ usuario: string; contrasena: string }>> {
+  const entrada = id.safeParse(usuarioId);
+  if (!entrada.success) return INVALIDO;
+  const r = await equipo.restablecerContrasena(entrada.data);
+  if (r.ok) refresh();
+  return r;
+}
+
+export async function cambiarActivo(usuarioId: unknown, activo: unknown): Promise<Resultado<null>> {
+  const entrada = z.tuple([id, z.boolean()]).safeParse([usuarioId, activo]);
+  if (!entrada.success) return INVALIDO;
+  const r = await equipo.cambiarActivo(...entrada.data);
+  if (r.ok) refresh();
+  return r;
+}

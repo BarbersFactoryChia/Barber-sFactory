@@ -47,7 +47,7 @@ describe("seguridad del esquema", () => {
     expect(conPermiso).toEqual([]);
   });
 
-  it("nadie fuera del servidor ejecuta funciones: en public solo están las del importador y las de la reserva, y solo para el servidor", async () => {
+  it("en public solo están las funciones del importador, la reserva y el equipo (solo el servidor) y las del panel (solo con sesión)", async () => {
     const enPublic = await filas<{ funcion: string; anon: boolean; panel: boolean; servidor: boolean }>(
       db,
       `select p.proname as funcion,
@@ -59,12 +59,30 @@ describe("seguridad del esquema", () => {
         order by 1`,
     );
     expect(enPublic.map((f) => f.funcion)).toEqual([
+      "equipo_registrar",
       "importar_clientes",
       "importar_conciliacion",
       "importar_iniciar",
       "importar_inventario",
       "importar_terminar",
       "importar_ventas",
+      "panel_agenda",
+      "panel_autorizacion",
+      "panel_bloqueo_crear",
+      "panel_bloqueo_quitar",
+      "panel_caja_abrir",
+      "panel_cita_accion",
+      "panel_cita_crear",
+      "panel_cita_mover",
+      "panel_cliente_crear",
+      "panel_clientes_buscar",
+      "panel_cobrar",
+      "panel_cobro_preparar",
+      "panel_equipo",
+      "panel_horario_guardar",
+      "panel_horarios",
+      "panel_horas",
+      "panel_yo",
       "reserva_cancelar",
       "reserva_catalogo",
       "reserva_consultar",
@@ -73,7 +91,9 @@ describe("seguridad del esquema", () => {
       "reserva_mover",
     ]);
     for (const f of enPublic) {
-      expect(f, f.funcion).toEqual({ funcion: f.funcion, anon: false, panel: false, servidor: true });
+      // Las del panel corren con la sesión del usuario y revisan dentro quién es y qué puede ver.
+      if (f.funcion.startsWith("panel_")) expect(f, f.funcion).toMatchObject({ anon: false, panel: true });
+      else expect(f, f.funcion).toEqual({ funcion: f.funcion, anon: false, panel: false, servidor: true });
     }
     const ejecutables = await filas<{ funcion: string }>(
       db,

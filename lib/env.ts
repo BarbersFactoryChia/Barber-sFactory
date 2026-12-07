@@ -39,6 +39,22 @@ export function envPublico(): EnvPublico {
   return cache;
 }
 
+const esquemaSupabase = esquemaPublico.pick({
+  NEXT_PUBLIC_SUPABASE_URL: true,
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: true,
+});
+
+let supabaseCache: z.infer<typeof esquemaSupabase> | undefined;
+
+/** Dirección y llave publicable de Supabase: lo único que necesitan la sesión y el panel. */
+export function envSupabase(): z.infer<typeof esquemaSupabase> {
+  supabaseCache ??= validarVariables(esquemaSupabase, {
+    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+  });
+  return supabaseCache;
+}
+
 let urlSupabaseCache: string | undefined;
 
 /** Solo la dirección del proyecto de Supabase (para el importador, que no necesita Cloudinary). */

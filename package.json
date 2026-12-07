@@ -19,6 +19,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "importar": "tsx --conditions=react-server scripts/importar.mts",
+    "crear-dueno": "tsx --conditions=react-server scripts/crear-dueno.mts",
     "db:pendientes": "node scripts/supabase.mjs db push --remote --dry-run",
     "db:migrar": "node scripts/supabase.mjs db push --remote --yes",
     "verificar": "npm run lint && npm run typecheck && npm run test"
