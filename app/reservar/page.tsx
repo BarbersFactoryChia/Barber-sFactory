@@ -4,12 +4,14 @@ import { Encabezado } from "@/components/reserva/Encabezado";
 import { FlujoReserva } from "@/components/reserva/FlujoReserva";
 import { ReservaNoDisponible } from "@/components/reserva/ReservaNoDisponible";
 import { marca } from "@/config/brand";
+import { metadatosParaCompartir } from "@/lib/metadatos";
 import { catalogo } from "@/lib/reserva/servidor";
 
-export const metadata: Metadata = {
-  title: "Reserva tu cita",
-  description: `Reserva tu cita en ${marca.nombre}, ${marca.direccion}, ${marca.ciudad}.`,
-};
+export const metadata: Metadata = metadatosParaCompartir(
+  "Reserva tu cita",
+  `Reserva tu cita en ${marca.nombre}, ${marca.direccion}, ${marca.ciudad}.`,
+  "/reservar",
+);
 
 export default async function Reservar() {
   // Servicios, barberos y horas cambian todo el tiempo: la página se arma en cada visita.

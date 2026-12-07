@@ -97,3 +97,14 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Impresión de los códigos QR (/qr): con el botón «Imprimir» de una tarjeta sale solo esa. */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  html[data-imprimiendo] [data-tarjeta-qr]:not([data-imprimir]) {
+    display: none;
+  }
+}

@@ -15,6 +15,11 @@ export const marca = {
   zonaHoraria: "America/Bogota",
   moneda: "COP",
   idioma: "es-CO",
+  /**
+   * Dirección pública del sitio. Va en los códigos QR impresos y en las imágenes para compartir:
+   * si cambia, los QR ya impresos dejan de funcionar.
+   */
+  sitio: "https://barbers-factory.barbersfactorychia.workers.dev",
   /** WhatsApp del negocio en formato internacional sin "+" (57 + 10 dígitos). Pendiente de confirmar. */
   whatsapp: null as string | null,
   /** Usuario de Instagram sin "@". Pendiente de confirmar. */

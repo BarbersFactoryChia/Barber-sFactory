@@ -5,6 +5,7 @@ import { Encabezado } from "@/components/reserva/Encabezado";
 import { FlujoReserva } from "@/components/reserva/FlujoReserva";
 import { ReservaNoDisponible } from "@/components/reserva/ReservaNoDisponible";
 import { marca } from "@/config/brand";
+import { metadatosParaCompartir } from "@/lib/metadatos";
 import { catalogo } from "@/lib/reserva/servidor";
 
 type Props = { params: Promise<{ barbero: string }> };
@@ -15,7 +16,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = await catalogo();
   const b = c.ok ? c.barberos.find((x) => x.slug === barbero) : undefined;
   return b
-    ? { title: `Reserva con ${b.nombre}`, description: `Reserva tu cita con ${b.nombre} en ${marca.nombre}, ${marca.ciudad}.` }
+    ? metadatosParaCompartir(
+        `Reserva con ${b.nombre}`,
+        `Reserva tu cita con ${b.nombre} en ${marca.nombre}, ${marca.direccion}, ${marca.ciudad}.`,
+        `/reservar/${b.slug}`,
+      )
     : { title: "Reserva tu cita" };
 }
 
@@ -23,7 +28,7 @@ export default async function ReservarConBarbero({ params }: Props) {
   await connection();
   const { barbero } = await params;
   const c = await catalogo();
-  if (!c.ok) {
+  if (!c.ok || c.servicios.length === 0) {
     return (
       <>
         <Encabezado />

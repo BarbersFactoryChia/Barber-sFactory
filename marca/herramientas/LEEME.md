@@ -9,3 +9,6 @@ Requisitos: Python 3.12 con `pillow numpy scipy potracer fonttools brotli`.
 2. Ícono compacto y horizontal (dibujados a partir del logo; el texto en Barlow Condensed 700 convertido a trazos):
    `python generar_logos.py <ruta a barlow-condensed-latin-700-normal.woff> ../../public/marca`
    La fuente se obtiene del paquete npm `@fontsource/barlow-condensed`.
+3. Imagen para compartir (`public/marca/compartir.png`, 1200 x 630): la insignia y «RESERVA TU CITA».
+   `python generar_og.py <ruta a barlow-condensed-latin-700-normal.woff> ../../public/marca/insignia.svg og.svg`
+   y luego `node rasterizar.mjs og.svg ../../public/marca/compartir.png` (usa sharp, que viene con Next).
