@@ -14,11 +14,21 @@ const encabezadosSeguridad = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  // PGlite solo se usa en el modo de demostración local (npm run dev:demo); se carga desde
+  // node_modules tal cual porque trae sus propios archivos de WebAssembly y extensiones.
+  serverExternalPackages: ["@electric-sql/pglite"],
   images: {
     remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
   },
   async headers() {
-    return [{ source: "/:path*", headers: encabezadosSeguridad }];
+    return [
+      { source: "/:path*", headers: encabezadosSeguridad },
+      // El enlace de la cita es su llave: no se manda en el Referer a ningún otro sitio.
+      { source: "/cita/:path*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
+    ];
+  },
+  async redirects() {
+    return [{ source: "/", destination: "/reservar", permanent: false }];
   },
 };
 

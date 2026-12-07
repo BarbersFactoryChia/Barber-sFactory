@@ -2,9 +2,10 @@
  * Textos de la reserva pública: errores en palabras de la barbería y los resúmenes que se repiten
  * en varias pantallas.
  */
+import { marca } from "@/config/brand";
 import { formatearPesos } from "@/lib/dinero";
-import { formatearHora } from "@/lib/tiempo";
-import type { CampoFormulario, FalloReserva, Rango } from "./tipos";
+import { diaSemanaDeFecha, fechaNegocio, formatearFechaLarga, formatearHora, instanteBogota } from "@/lib/tiempo";
+import type { CampoFormulario, FalloReserva, Rango, ResumenCita } from "./tipos";
 
 export function mensajeError(f: FalloReserva): string {
   switch (f.error) {
@@ -42,12 +43,15 @@ export function mensajeCampo(campo: CampoFormulario): string {
   }
 }
 
-/** "Alguien acaba de tomar las 3:30 p. m. Estas horas siguen libres:" */
+/**
+ * "Alguien acaba de tomar las 3:30 p. m. Estas horas siguen libres:"
+ * La hora ya termina en punto ("p. m."), que también cierra la oración.
+ */
 export function mensajeHoraTomada(inicio: string, quedanLibres: boolean): string {
   const hora = formatearHora(new Date(inicio));
   const articulo = hora.startsWith("1:") ? "la" : "las";
   return quedanLibres
-    ? `Alguien acaba de tomar ${articulo} ${hora}. Estas horas siguen libres:`
+    ? `Alguien acaba de tomar ${articulo} ${hora} Estas horas siguen libres:`
     : `Alguien acaba de tomar ${articulo} ${hora} y ese día ya no quedan horas. Elige otro día.`;
 }
 
@@ -65,6 +69,43 @@ export function textoPrecio(precio: Rango): string {
 export function textoMinutos(minutos: Rango | number): string {
   if (typeof minutos === "number") return duracion(minutos);
   return minutos.desde === minutos.hasta ? duracion(minutos.desde) : `${duracion(minutos.desde)} a ${duracion(minutos.hasta)}`;
+}
+
+/** "sábado 6 dic · 3:30 p. m." */
+export function textoCuando(inicio: string): string {
+  const d = new Date(inicio);
+  return `${formatearFechaLarga(d)} · ${formatearHora(d)}`;
+}
+
+/** Etiqueta de un día en la tira de días: "Hoy", "Mañana" o el día de la semana, y el número. */
+export function etiquetaDia(fecha: string, hoy: string): { nombre: string; numero: string; completo: string } {
+  const d = instanteBogota(fecha, "12:00");
+  const manana = fechaNegocio(new Date(instanteBogota(hoy, "12:00").getTime() + 86_400_000));
+  const nombre = fecha === hoy ? "Hoy" : fecha === manana ? "Mañana" : DIAS[diaSemanaDeFecha(fecha)]!;
+  const largo = formatearFechaLarga(d);
+  return {
+    nombre,
+    numero: String(Number(fecha.slice(8, 10))),
+    completo: fecha === hoy ? `hoy, ${largo}` : fecha === manana ? `mañana, ${largo}` : largo,
+  };
+}
+
+const DIAS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"] as const;
+
+/** Franja del día de una hora "HH:MM" para agrupar los botones de horas. */
+export function franja(hora: string): "Mañana" | "Tarde" | "Noche" {
+  const h = Number(hora.slice(0, 2));
+  return h < 12 ? "Mañana" : h < 18 ? "Tarde" : "Noche";
+}
+
+/** Mensaje para guardar la cita en WhatsApp (sin datos del cliente: solo la cita y el enlace). */
+export function textoParaCompartir(cita: ResumenCita, url: string): string {
+  return [
+    `Mi cita en ${marca.nombre}: ${textoCuando(cita.inicio)}, con ${cita.barbero.nombre}.`,
+    `${nombreServicios(cita.servicios.map((s) => s.nombre))} · ${formatearPesos(cita.total)}`,
+    `${marca.direccion}, ${marca.ciudad}.`,
+    `Para cancelar o cambiar: ${url}`,
+  ].join("\n");
 }
 
 function duracion(min: number): string {
