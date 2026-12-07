@@ -13,7 +13,7 @@ export default defineConfig([
   },
   {
     // Los scripts locales (importador) imprimen informes con agregados y conteos, nunca datos personales.
-    files: ["scripts/**/*.ts", "scripts/**/*.mts", "tests/**/*.ts"],
+    files: ["scripts/**/*.ts", "scripts/**/*.mts", "scripts/**/*.mjs", "tests/**/*.ts"],
     rules: { "no-console": "off" },
   },
   globalIgnores([".next/**", ".open-next/**", ".wrangler/**", "out/**", "build/**", "next-env.d.ts", "datos/**", "node_modules/**"]),
