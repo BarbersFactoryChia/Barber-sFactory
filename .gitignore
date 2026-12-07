@@ -1,0 +1,36 @@
+# Datos reales del negocio: jamás se versionan ni entran al build
+/datos/
+*.xlsx
+*.xls
+*.csv
+
+# Variables de entorno (solo se versiona .env.example)
+.env
+.env.*
+!.env.example
+
+# Dependencias y builds
+/node_modules/
+/.next/
+/out/
+/build/
+/coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Supabase CLI (estado local)
+/supabase/.branches/
+/supabase/.temp/
+
+# Herramientas y sistema
+.DS_Store
+Thumbs.db
+*.log
+.vercel
+.netlify
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Ajustes locales de Claude Code
+.claude/settings.local.json

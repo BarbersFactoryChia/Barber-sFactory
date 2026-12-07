@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+/*
+ * Tokens de marca de Barber's Factory. Los valores deben coincidir con config/brand.ts
+ * (lo verifica config/brand.test.ts).
+ */
+@theme {
+  --color-llanta: #111111;
+  --color-asfalto: #2A2A2D;
+  --color-navaja: #6D6E72;
+  --color-aro: #BABBBD;
+  --color-concreto: #F1F1F2;
+  --color-blanco: #FFFFFF;
+  --color-rojo: #FF0000;
+  --color-rojo-taller: #C80000;
+  --color-aviso-fondo: #FFF3D6;
+  --color-aviso-texto: #8A5300;
+  --color-correcto: #1F7A4D;
+
+  --font-display: var(--fuente-display), "Arial Narrow", sans-serif;
+  --font-ui: var(--fuente-interfaz), system-ui, sans-serif;
+  --font-cifras: var(--fuente-cifras), ui-monospace, monospace;
+
+  --radius-control: 10px;
+  --radius-tarjeta: 14px;
+
+  --ease-taller: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --animate-rodar: rodar 600ms linear infinite;
+
+  @keyframes rodar {
+    to {
+      background-position-x: 16px;
+    }
+  }
+}
+
+@layer base {
+  html {
+    background-color: var(--color-concreto);
+    color: var(--color-llanta);
+    font-family: var(--font-ui);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100dvh;
+  }
+
+  /* Foco de teclado siempre visible, en dos tonos para que se vea sobre fondos claros y oscuros. */
+  :focus-visible {
+    outline: 3px solid var(--color-llanta);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-blanco);
+  }
+
+  .sobre-oscuro :focus-visible {
+    outline-color: var(--color-blanco);
+    box-shadow: 0 0 0 2px var(--color-llanta);
+  }
+}
+
+@layer utilities {
+  /* Horas, dinero y teléfonos: cifras del mismo ancho para que las columnas alineen. */
+  .cifras {
+    font-family: var(--font-cifras);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Área táctil mínima para botones del mostrador. */
+  .toque {
+    min-height: 48px;
+    min-width: 48px;
+  }
+
+  /* Banda de llanta: el elemento firma usado como separador. Con data-cargando gira. */
+  .banda-llanta {
+    height: 12px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='12' viewBox='0 0 16 12'%3E%3Cpath d='M1 0h7l5 6-5 6H1l5-6z' fill='%23111111'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    background-size: 16px 12px;
+  }
+
+  .banda-llanta[data-cargando="true"] {
+    animation: var(--animate-rodar);
+  }
+}
+
+/* Respeto de movimiento reducido: sin animaciones ni transiciones. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

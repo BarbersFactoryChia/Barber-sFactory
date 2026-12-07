@@ -1,0 +1,76 @@
+/**
+ * Lo que intercambian la reserva pública y el servidor. Son las respuestas de las funciones de la
+ * base (supabase/migrations/20261207100000_reserva_publica.sql): ninguna trae datos de clientes.
+ */
+import type { Pesos } from "@/lib/dinero";
+
+export type Rango = { desde: number; hasta: number };
+
+export type ServicioReservable = {
+  id: string;
+  nombre: string;
+  descripcion: string | null;
+  precio: Rango;
+  minutos: Rango;
+};
+
+export type BarberoReservable = {
+  slug: string;
+  nombre: string;
+  fotoPublicId: string | null;
+  /** Servicios que este barbero no hace en los días que se pueden reservar. */
+  noHace: string[];
+};
+
+export type Catalogo = {
+  ok: true;
+  negocio: { nombre: string };
+  hoy: string;
+  reglas: { antelacionMin: number; diasMax: number; limiteCambiosMin: number; intervaloMin: number };
+  servicios: ServicioReservable[];
+  barberos: BarberoReservable[];
+};
+
+export type HoraLibre = { inicio: string; hora: string; precio: Pesos; duracionMin: number };
+export type DiaReserva = { fecha: string; libre: boolean };
+export type Disponibilidad = { fecha: string; dias: DiaReserva[]; horas: HoraLibre[] };
+
+export type ResumenCita = {
+  inicio: string;
+  fin: string;
+  duracionMin: number;
+  estado: "reservada" | "en_curso" | "completada" | "no_llego" | "cancelada";
+  barbero: { slug: string; nombre: string };
+  servicios: { id: string; nombre: string; precio: Pesos; duracionMin: number }[];
+  total: Pesos;
+  cambiosHasta: string;
+  puedeCambiar: boolean;
+};
+
+export type CodigoError =
+  | "demasiados_intentos"
+  | "datos_invalidos"
+  | "servicio_no_disponible"
+  | "barbero_no_disponible"
+  | "hora_no_disponible"
+  | "limite_citas"
+  | "no_encontrada"
+  | "fuera_de_plazo"
+  | "sin_conexion";
+
+export type CampoFormulario = "nombre" | "telefono" | "inicio" | "autorizacion";
+
+export type FalloReserva = {
+  ok: false;
+  error: CodigoError;
+  campo?: CampoFormulario;
+  maximo?: number;
+  /** Con hora_no_disponible: las horas que siguen libres ese día. */
+  disponibilidad?: Disponibilidad;
+  cita?: ResumenCita;
+};
+
+export type RespuestaHoras = ({ ok: true } & Disponibilidad) | FalloReserva;
+/** La cita y el enlace para cancelarla o moverla (solo se entrega una vez, a quien reserva). */
+export type RespuestaCita = { ok: true; cita: ResumenCita; enlace: string } | FalloReserva;
+export type RespuestaCancelar = { ok: true; cita: ResumenCita } | FalloReserva;
