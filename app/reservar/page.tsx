@@ -15,10 +15,12 @@ export default async function Reservar() {
   // Servicios, barberos y horas cambian todo el tiempo: la página se arma en cada visita.
   await connection();
   const c = await catalogo();
+  // Sin barberos con horario no hay nada que reservar: mejor el aviso con WhatsApp que un paso vacío.
+  const hayReserva = c.ok && c.servicios.length > 0 && c.barberos.length > 0;
   return (
     <>
       <Encabezado />
-      <main>{c.ok ? <FlujoReserva catalogo={c} barberoFijo={null} /> : <ReservaNoDisponible />}</main>
+      <main>{hayReserva ? <FlujoReserva catalogo={c} barberoFijo={null} /> : <ReservaNoDisponible />}</main>
     </>
   );
 }

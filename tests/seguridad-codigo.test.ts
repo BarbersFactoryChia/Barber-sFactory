@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 const RAIZ = fileURLToPath(new URL("../", import.meta.url));
-const IGNORADAS = new Set(["node_modules", ".next", ".git", "datos", "marca", "coverage", "out", "build"]);
+const IGNORADAS = new Set(["node_modules", ".next", ".open-next", ".wrangler", ".git", "datos", "marca", "coverage", "out", "build"]);
 
 function archivosDeCodigo(dir = RAIZ): string[] {
   return readdirSync(dir).flatMap((nombre) => {
