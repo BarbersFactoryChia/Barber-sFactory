@@ -47,6 +47,7 @@ describe("claves secretas", () => {
       "lib/supabase/servidor.ts",
       "lib/reserva/servidor.ts",
       "lib/reserva/demo.ts",
+      "lib/portada/servidor.ts",
       "lib/demo/base.ts",
       "lib/panel/servidor.ts",
       "lib/panel/equipo.ts",
@@ -61,7 +62,7 @@ describe("claves secretas", () => {
     const deCliente = archivos.filter((a) => /^["']use client["']/m.test(readFileSync(a, "utf8")));
     for (const archivo of deCliente) {
       expect(readFileSync(archivo, "utf8"), relativa(archivo)).not.toMatch(
-        /from ["']@\/lib\/(env\.servidor|supabase\/admin|supabase\/servidor|reserva\/servidor|reserva\/demo|demo\/base|panel\/servidor|panel\/equipo|panel\/demo|registro)["']/,
+        /from ["']@\/lib\/(env\.servidor|supabase\/admin|supabase\/servidor|reserva\/servidor|reserva\/demo|portada\/servidor|portada\/partida|demo\/base|panel\/servidor|panel\/equipo|panel\/demo|registro)["']/,
       );
     }
   });

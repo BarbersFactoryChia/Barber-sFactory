@@ -17,8 +17,17 @@ const FUNCIONES = new Set([
   "reserva_consultar",
   "reserva_cancelar",
   "reserva_mover",
+  "sitio_portada",
+  "concurso_registrar",
 ]);
-const CON_NEGOCIO = new Set(["reserva_catalogo", "reserva_horas", "reserva_tablero", "reserva_crear"]);
+const CON_NEGOCIO = new Set([
+  "reserva_catalogo",
+  "reserva_horas",
+  "reserva_tablero",
+  "reserva_crear",
+  "sitio_portada",
+  "concurso_registrar",
+]);
 
 export async function rpcDemo(funcion: string, p: Record<string, unknown>): Promise<unknown> {
   if (!FUNCIONES.has(funcion)) throw new Error(`Función desconocida: ${funcion}`);

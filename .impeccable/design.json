@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T00:50:40.574Z",
+  "generatedAt": "2026-12-08T22:17:53.000Z",
   "title": "Design System: Barber's Factory",
   "extensions": {
     "colorMeta": {
@@ -168,6 +168,40 @@
           "#a9d9bd",
           "#e2f3e9"
         ]
+      },
+      "papel-afiche": {
+        "role": "neutral",
+        "displayName": "Papel de afiche",
+        "canonical": "#FBFBFA",
+        "tonalRamp": [
+          "#262625",
+          "#474746",
+          "#6b6b6a",
+          "#91918f",
+          "#b8b8b6",
+          "#dededc",
+          "#f2f2f0",
+          "#fbfbfa"
+        ],
+        "surface": "portada",
+        "purpose": "Pliegos blancos, cartelera HOY, pedido, lienzo y botones papel del juego."
+      },
+      "rojo-afiche-hover": {
+        "role": "primary",
+        "displayName": "Rojo Disco (hover)",
+        "canonical": "#E00000",
+        "tonalRamp": [
+          "#470000",
+          "#750000",
+          "#a10000",
+          "#c40000",
+          "#e00000",
+          "#ff4a3f",
+          "#ff9b91",
+          "#ffe2de"
+        ],
+        "surface": "portada",
+        "purpose": "Hover de la pastilla roja Reservar de la franja de entrada."
       }
     },
     "typographyMeta": {
@@ -198,6 +232,56 @@
       "cifras": {
         "displayName": "Cifras",
         "purpose": "Solo horas, dinero, fechas y teléfonos, con cifras tabulares."
+      },
+      "afiche-barberia": {
+        "displayName": "Madera: BARBERÍA",
+        "purpose": "Primera línea del título del afiche principal; 13.4cqw desde 760 px de afiche.",
+        "surface": "portada"
+      },
+      "afiche-registro": {
+        "displayName": "Madera con registro",
+        "purpose": "EN CHÍA y BARBERO, blancas con la segunda tinta corrida (text-shadow 0.022em 0.016em 0 #111111); 21.5cqw desde 760 px.",
+        "surface": "portada"
+      },
+      "afiche-titulo": {
+        "displayName": "Título de pliego",
+        "purpose": "Títulos de pliego de 15 a 21cqw; la segunda línea va debajo a 0.46em en rojo.",
+        "surface": "portada"
+      },
+      "afiche-fila": {
+        "displayName": "Nombre en la cartelera",
+        "purpose": "Nombre del barbero en la cartelera HOY; 28 px desde 760 px de afiche.",
+        "surface": "portada"
+      },
+      "afiche-dato": {
+        "displayName": "Dato del cartel",
+        "purpose": "Dirección y días, «Corte desde», «Toca una hora y es tuya».",
+        "surface": "portada"
+      },
+      "afiche-pastilla": {
+        "displayName": "Pastilla del afiche",
+        "purpose": "Reservar en pastilla negra o roja.",
+        "surface": "portada"
+      },
+      "afiche-entrada": {
+        "displayName": "Precio de entrada",
+        "purpose": "El precio real en la franja de entrada.",
+        "surface": "portada"
+      },
+      "afiche-hora": {
+        "displayName": "Hora de la cartelera",
+        "purpose": "Cifras de las horas; 21 px desde 760 px, sufijo am/pm a 10-12 px.",
+        "surface": "portada"
+      },
+      "juego-total": {
+        "displayName": "Puntaje del juego",
+        "purpose": "Total de puntos en la tarjeta del resultado.",
+        "surface": "portada"
+      },
+      "codigo-reclamo": {
+        "displayName": "Código de reclamo",
+        "purpose": "El código del ranking, como sello en doble marco rojo-taller girado -2°.",
+        "surface": "portada"
       }
     },
     "shadows": [
@@ -205,6 +289,26 @@
         "name": "foco",
         "value": "outline: 3px solid #111111; outline-offset: 2px; box-shadow: 0 0 0 2px #FFFFFF",
         "purpose": "Foco de teclado de dos tonos; sobre fondos oscuros se invierte. No es elevación: el sistema es plano."
+      },
+      {
+        "name": "pliego-pegado",
+        "value": "filter: drop-shadow(0 2px 2px rgb(17 17 17 / 0.16)) drop-shadow(0 10px 18px rgb(17 17 17 / 0.12))",
+        "purpose": "Portada: el pliego sobre el muro; va en el envoltorio porque la máscara rasgada recortaría la sombra."
+      },
+      {
+        "name": "papel-encima",
+        "value": "box-shadow: 0 1px 1px rgb(17 17 17 / 0.18), 0 6px 14px rgb(17 17 17 / 0.14)",
+        "purpose": "Portada: papeles pegados sobre un pliego (cartelera, pedido, ficha del juego)."
+      },
+      {
+        "name": "papel-encima-hondo",
+        "value": "box-shadow: 0 1px 1px rgb(17 17 17 / 0.25), 0 8px 18px rgb(17 17 17 / 0.18)",
+        "purpose": "Portada: el ranking negro del concurso (el lienzo del juego usa 0.18/0.16)."
+      },
+      {
+        "name": "segunda-tinta",
+        "value": "text-shadow: 0.022em 0.016em 0 #111111",
+        "purpose": "Portada: registro corrido de imprenta en madera blanca grande sobre papel rojo. No es elevación."
       }
     ],
     "motion": [
@@ -237,6 +341,31 @@
         "name": "atenuar-carga",
         "value": "200ms, opacidad 0.5",
         "purpose": "El tablero se atenúa mientras carga un día."
+      },
+      {
+        "name": "pegar",
+        "value": "760ms cubic-bezier(0.16, 1, 0.3, 1) both, desde translateY(-22px) y giro -2.4deg de más; cartelera con 140ms de retraso",
+        "purpose": "Portada: el afiche principal se pega al muro al cargar. Solo con prefers-reduced-motion: no-preference; nunca opacidad."
+      },
+      {
+        "name": "pegar-al-ver",
+        "value": "animation-timeline: view(); animation-range: entry 0% entry 65%; linear",
+        "purpose": "Portada: los demás pliegos se pegan atados al scroll donde el navegador lo soporta; si no, quietos."
+      },
+      {
+        "name": "estampar-sello",
+        "value": "320ms ease-salida, desde scale(1.7) rotate(-4deg) blur(3px) hasta rotate(-11deg); navegación a los 360ms (0ms con movimiento reducido)",
+        "purpose": "Portada: sello TUYA en la hora tocada."
+      },
+      {
+        "name": "estampar-estrella",
+        "value": "380ms ease-salida, desde scale(1.8) rotate(-18deg); escalonado 120 + 140ms por estrella",
+        "purpose": "Juego: estrellas llenas del resultado."
+      },
+      {
+        "name": "presion",
+        "value": "140-160ms ease-salida, scale(0.95-0.96)",
+        "purpose": "Portada y juego: pastillas y botones al tocarse."
       }
     ],
     "breakpoints": [
@@ -251,6 +380,18 @@
       {
         "name": "md",
         "value": "768px"
+      },
+      {
+        "name": "afiche-fila",
+        "value": "@container afiche (min-width: 420px)"
+      },
+      {
+        "name": "afiche-ancho",
+        "value": "@container afiche (min-width: 760px)"
+      },
+      {
+        "name": "collage",
+        "value": "900px"
       }
     ]
   },
@@ -334,6 +475,54 @@
       "description": "Banda negra con la hora grande, franja de chevrones como corte y el detalle debajo.",
       "html": "<div class=\"ds-ficha\"><div class=\"ds-banda\"><p class=\"ds-dia2\">Martes 8 de diciembre</p><p class=\"ds-hg\"><span>10:30</span><small>a. m.</small></p><p class=\"ds-barb\">Barbero A</p></div><div class=\"ds-franja2\"></div><dl><div><dt>Servicio</dt><dd>Corte</dd></div><div><dt>Total</dt><dd class=\"ds-num\">$ 25.000</dd></div></dl></div>",
       "css": ".ds-ficha { width: 360px; overflow: hidden; border-radius: 14px; background: var(--color-blanco); box-shadow: 0 0 0 1px var(--color-aro); font-family: var(--font-ui); } .ds-banda { background: var(--color-llanta); color: var(--color-blanco); padding: 16px 20px 20px; } .ds-banda p { margin: 0; } .ds-dia2 { font-size: 14px; color: var(--color-aro); } .ds-hg { display: flex; align-items: baseline; gap: 6px; margin-top: 4px !important; font-size: 48px; line-height: 1; font-weight: 700; } .ds-hg span { font-family: var(--font-cifras); font-variant-numeric: tabular-nums; } .ds-hg small { font-size: 0.42em; } .ds-barb { margin-top: 16px !important; font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: 30px; line-height: 1; } .ds-franja2 { background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='12' viewBox='0 0 16 12'%3E%3Cpath d='M1 0h7l5 6-5 6H1l5-6z' fill='%23111111'/%3E%3C/svg%3E\"); background-repeat: repeat-x; background-size: 16px 12px; height: 12px; } .ds-ficha dl { margin: 0; padding: 0 20px; } .ds-ficha dl div { display: flex; justify-content: space-between; padding: 12px 0; border-top: 1px solid var(--color-concreto); } .ds-ficha dl div:first-child { border-top: 0; } .ds-ficha dt { font-size: 14px; color: var(--color-navaja); } .ds-ficha dd { margin: 0; } .ds-num { font-family: var(--font-cifras); font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 700; }"
+    },
+    {
+      "name": "Pliego pegado (portada)",
+      "kind": "card",
+      "refersTo": "pliego-rojo",
+      "description": "Portada: papel rojo, blanco o negro con borde rasgado, girado menos de 1.2° y con sombra de papel sobre el muro.",
+      "html": "<div class=\"ds-muro\"><div class=\"ds-pegado\"><div class=\"ds-pliego\"><h2 class=\"ds-pliego-titulo\">Precios <span>y servicios</span></h2></div></div></div>",
+      "css": ".ds-muro { background: #babbbd; padding: 24px; } .ds-pegado { transform: rotate(-1.1deg); filter: drop-shadow(0 2px 2px rgb(17 17 17 / 0.16)) drop-shadow(0 10px 18px rgb(17 17 17 / 0.12)); } .ds-pliego { background: #fbfbfa; color: #111111; padding: 30px 18px 32px; clip-path: polygon(0 6px, 8% 0, 15% 9px, 27% 2px, 40% 8px, 55% 1px, 70% 7px, 85% 2px, 100% 5px, 100% calc(100% - 5px), 88% 100%, 72% calc(100% - 8px), 58% calc(100% - 2px), 41% calc(100% - 9px), 26% calc(100% - 1px), 12% calc(100% - 7px), 0 calc(100% - 3px)); } .ds-pliego-titulo { margin: 0; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 800; text-transform: uppercase; font-size: 64px; line-height: 0.82; letter-spacing: -0.01em; } .ds-pliego-titulo span { display: block; font-size: 0.46em; color: #c80000; letter-spacing: 0.01em; margin-top: 0.08em; }"
+    },
+    {
+      "name": "Madera con segunda tinta (portada)",
+      "kind": "custom",
+      "refersTo": "afiche-registro",
+      "description": "Portada: título de tipo de madera; la línea blanca lleva el registro corrido en negro.",
+      "html": "<h1 class=\"ds-madera\"><span class=\"ds-madera-negra\">Barbería</span><span class=\"ds-madera-blanca\">en Chía</span></h1>",
+      "css": ".ds-madera { margin: 0; padding: 16px; background: #ff0000; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 800; text-transform: uppercase; line-height: 0.8; letter-spacing: -0.012em; } .ds-madera-negra { display: block; font-size: 64px; color: #111111; } .ds-madera-blanca { display: block; font-size: 96px; color: #ffffff; text-shadow: 0.022em 0.016em 0 #111111; }"
+    },
+    {
+      "name": "Cartelera HOY con sello (portada)",
+      "kind": "chip",
+      "refersTo": "hora-cartelera",
+      "description": "Portada: fila de barbero con 3 horas en pastilla y +N; la hora tocada recibe el sello TUYA; sin horas, AGOTADO tachado.",
+      "html": "<div class=\"ds-cartelera\"><div class=\"ds-fila\"><b class=\"ds-fila-nombre\">Barbero A</b><span class=\"ds-horas\"><a class=\"ds-hora\" href=\"#\">6:15<small>pm</small></a><a class=\"ds-hora ds-hora-sellada\" href=\"#\">6:30<small>pm</small><svg class=\"ds-sello\" viewBox=\"0 0 96 48\"><rect x=\"3\" y=\"3\" width=\"90\" height=\"42\" rx=\"7\" fill=\"none\" stroke=\"#FF0000\" stroke-width=\"3.5\"/><rect x=\"8\" y=\"8\" width=\"80\" height=\"32\" rx=\"4\" fill=\"none\" stroke=\"#FF0000\" stroke-width=\"1.5\"/><text x=\"48\" y=\"33\" text-anchor=\"middle\" fill=\"#FF0000\" style=\"font: 800 25px 'Barlow Condensed', sans-serif; letter-spacing: 0.06em\">TUYA</text></svg></a><a class=\"ds-hora\" href=\"#\">6:45<small>pm</small></a><a class=\"ds-hora ds-otras\" href=\"#\">+4</a></span></div><div class=\"ds-fila\"><b class=\"ds-fila-nombre\">Barbero B</b><span class=\"ds-tachon\">Agotado</span></div></div>",
+      "css": ".ds-cartelera { background: #fbfbfa; color: #111111; padding: 12px 12px 8px; transform: rotate(0.7deg); box-shadow: 0 1px 1px rgb(17 17 17 / 0.18), 0 6px 14px rgb(17 17 17 / 0.14); } .ds-fila { display: grid; gap: 6px; border-top: 2px solid #111111; padding: 8px 0; } .ds-fila-nombre { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 800; text-transform: uppercase; font-size: 20px; line-height: 1; } .ds-horas { display: flex; flex-wrap: wrap; gap: 5px; } .ds-hora { position: relative; display: inline-flex; align-items: baseline; gap: 2px; min-height: 44px; padding: 12px 10px 0; border: 2px solid #111111; border-radius: 999px; color: #111111; text-decoration: none; font-family: 'Atkinson Hyperlegible Mono', ui-monospace, monospace; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 16px; line-height: 1; transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), background-color 160ms; } .ds-hora small { font-size: 10px; } .ds-hora:hover { background: #f1f1f2; } .ds-hora:active { transform: scale(0.95); } .ds-hora:focus-visible { outline: 3px solid #111111; outline-offset: 2px; } .ds-otras { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 800; text-transform: uppercase; border-style: dashed; padding: 12px 12px 0; } .ds-sello { position: absolute; inset: -9px -12px; width: calc(100% + 24px); height: calc(100% + 18px); transform: rotate(-11deg); pointer-events: none; } .ds-tachon { position: relative; justify-self: start; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 800; text-transform: uppercase; font-size: 22px; color: #6d6e72; padding: 2px 4px; } .ds-tachon::after { content: ''; position: absolute; left: -4px; right: -4px; top: 46%; height: 3px; border-radius: 2px; background: #111111; transform: rotate(-7deg); }"
+    },
+    {
+      "name": "Franja de entrada (portada)",
+      "kind": "custom",
+      "refersTo": "entrada",
+      "description": "Portada: banda negra al pie del afiche rojo con el precio real de entrada y Reservar en pastilla roja.",
+      "html": "<div class=\"ds-entrada\"><p>Corte desde<strong>$ 35.000</strong></p><a class=\"ds-pastilla-roja\" href=\"#\">Reservar</a></div>",
+      "css": ".ds-entrada { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px 32px; background: #111111; color: #ffffff; } .ds-entrada p { margin: 0; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 800; text-transform: uppercase; font-weight: 700; font-size: 15px; line-height: 1.05; letter-spacing: 0.06em; color: #babbbd; } .ds-entrada strong { display: block; font-size: 48px; font-weight: 800; line-height: 1; letter-spacing: 0; color: #ffffff; font-variant-numeric: tabular-nums; } .ds-pastilla-roja { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: #ff0000; color: #ffffff; text-decoration: none; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 800; text-transform: uppercase; font-size: 18px; line-height: 1; letter-spacing: 0.02em; transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-pastilla-roja:hover { background: #e00000; } .ds-pastilla-roja:active { transform: scale(0.96); } .ds-pastilla-roja:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }"
+    },
+    {
+      "name": "Ranking del concurso con premio (portada)",
+      "kind": "card",
+      "refersTo": "ranking-concurso",
+      "description": "Portada: papel negro girado 1° con título de dos líneas, bloque del premio en rojo y puestos numerados en rojo.",
+      "html": "<div class=\"ds-ranking\"><h3 class=\"ds-ranking-titulo\">Ranking <span>de diciembre</span></h3><div class=\"ds-premio\"><p class=\"ds-premio-nombre\">Corte gratis <span>premio de diciembre</span></p><p>Lo gana el primero del ranking al cerrar el mes, con su código de reclamo.</p></div><ol class=\"ds-puestos\"><li><span class=\"ds-apodo\">Apodo</span><span class=\"ds-puntos\">992</span></li><li><span class=\"ds-apodo\">Otro</span><span class=\"ds-puntos\">870</span></li></ol></div>",
+      "css": ".ds-ranking { background: #111111; color: #ffffff; padding: 16px 16px 12px; transform: rotate(1deg); box-shadow: 0 1px 1px rgb(17 17 17 / 0.25), 0 8px 18px rgb(17 17 17 / 0.18); } .ds-ranking-titulo { margin: 0 0 10px; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 800; text-transform: uppercase; font-size: 56px; line-height: 0.82; } .ds-ranking-titulo span { display: block; font-size: 0.46em; color: #ff0000; } .ds-premio { margin: 0 0 12px; padding: 10px 12px; background: #ff0000; color: #111111; font: 400 14px/1.35 'Atkinson Hyperlegible Next', system-ui, sans-serif; } .ds-premio p { margin: 0; } .ds-premio .ds-premio-nombre { margin: 2px 0 6px; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 800; text-transform: uppercase; font-size: 30px; line-height: 0.9; color: #ffffff; text-shadow: 0.022em 0.016em 0 #111111; } .ds-premio-nombre span { display: block; font-size: 0.5em; color: #111111; text-shadow: none; } .ds-puestos { list-style: none; margin: 0; padding: 0; counter-reset: puesto; } .ds-puestos li { counter-increment: puesto; display: grid; grid-template-columns: 2.2em minmax(0, 1fr) auto; align-items: baseline; gap: 8px; padding: 8px 0; border-top: 2px solid rgb(255 255 255 / 0.85); } .ds-puestos li::before { content: counter(puesto); font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 800; text-transform: uppercase; font-size: 28px; line-height: 1; color: #ff0000; } .ds-puestos li:first-child::before { font-size: 40px; } .ds-apodo { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 800; text-transform: uppercase; font-size: 24px; line-height: 1; } .ds-puntos { font-family: 'Atkinson Hyperlegible Mono', ui-monospace, monospace; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 18px; line-height: 1; }"
+    },
+    {
+      "name": "Resultado del juego con código (juego)",
+      "kind": "card",
+      "refersTo": "resultado-juego",
+      "description": "Juego: tarjeta negra girada -1.2° con estrellas, total y desglose; el código de reclamo va como sello rojo-taller.",
+      "html": "<div class=\"ds-resultado\"><span class=\"ds-estrellas\"><svg viewBox=\"0 0 40 40\"><path fill=\"#FF0000\" d=\"M20 3l4.9 10.6 11.6 1.3-8.6 7.9 2.4 11.4L20 28.4 9.7 34.2l2.4-11.4-8.6-7.9 11.6-1.3z\"/></svg><svg viewBox=\"0 0 40 40\"><path fill=\"#FF0000\" d=\"M20 3l4.9 10.6 11.6 1.3-8.6 7.9 2.4 11.4L20 28.4 9.7 34.2l2.4-11.4-8.6-7.9 11.6-1.3z\"/></svg><svg viewBox=\"0 0 40 40\"><path fill=\"none\" stroke=\"#6d6e72\" stroke-width=\"2\" d=\"M20 3l4.9 10.6 11.6 1.3-8.6 7.9 2.4 11.4L20 28.4 9.7 34.2l2.4-11.4-8.6-7.9 11.6-1.3z\"/></svg></span><p class=\"ds-total\">992<small>puntos</small></p></div><p class=\"ds-puesto\">Código para reclamar el premio <strong class=\"ds-codigo\">K7RM4X</strong></p>",
+      "css": ".ds-resultado { display: grid; justify-items: start; gap: 4px; padding: 12px 14px 10px; background: #111111; color: #ffffff; transform: rotate(-1.2deg); } .ds-estrellas { display: flex; gap: 6px; } .ds-estrellas svg { width: 44px; height: 44px; } .ds-total { margin: 0; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 800; text-transform: uppercase; font-size: 64px; line-height: 0.85; font-variant-numeric: tabular-nums; } .ds-total small { margin-left: 8px; font-size: 22px; color: #babbbd; } .ds-puesto { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 12px 0 0; padding: 12px 14px; background: #fbfbfa; color: #111111; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 800; text-transform: uppercase; font-size: 15px; } .ds-codigo { padding: 4px 10px 2px; border: 3px double #c80000; color: #c80000; font-family: 'Atkinson Hyperlegible Mono', ui-monospace, monospace; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 24px; line-height: 1; letter-spacing: 0.18em; transform: rotate(-2deg); }"
     }
   ],
   "narrative": {
@@ -377,6 +566,30 @@
         "name": "La regla de la regla, no la caja",
         "body": "Lo que en otro sitio sería una tarjeta aquí es una fila entre dos reglas de 2 px. La única pieza con contorno de tarjeta es la ficha de la cita, porque es un objeto que el cliente se lleva.",
         "section": "elevation"
+      },
+      {
+        "name": "La regla de los tres papeles",
+        "body": "Todo pliego es rojo, blanco papel o negro llanta, con tinta negra o blanca. No hay cuarto papel ni color de estado: lo agotado se dice con un tachón y lo tocado con un sello.",
+        "section": "colors",
+        "surface": "portada"
+      },
+      {
+        "name": "La regla de la madera medida en el afiche",
+        "body": "La tipografía de madera se dimensiona en cqw del contenedor `afiche`, no del viewport; los textos de interfaz y las pastillas quedan en px.",
+        "section": "typography",
+        "surface": "portada"
+      },
+      {
+        "name": "La regla del papel, no la tarjeta",
+        "body": "La sombra existe porque hay un papel pegado en un muro. Nada que no sea un pliego o un papel pegado sobre él lleva sombra.",
+        "section": "elevation",
+        "surface": "portada"
+      },
+      {
+        "name": "La regla del semitono honesto",
+        "body": "Solo la insignia y el maniquí van en semitono mientras no lleguen las fotos reales del dueño (barberos, local, cortes). Nunca una foto inventada o generada en su lugar. Toda plancha nueva sale de `generar_portada.py` y lleva su procedencia incrustada.",
+        "section": "imagery",
+        "surface": "portada"
       }
     ],
     "dos": [
@@ -387,7 +600,14 @@
       "Do mostrar el dinero siempre en pesos enteros, sin decimales.",
       "Do dejar los campos vacíos, con una etiqueta corta encima y mensajes solo para errores o advertencias reales.",
       "Do usar la franja de chevrones como indicador de carga en vez de un spinner.",
-      "Do apagar el enfoque de las cifras y la franja que rueda con prefers-reduced-motion."
+      "Do apagar el enfoque de las cifras y la franja que rueda con prefers-reduced-motion.",
+      "Do pegar cada sección nueva como un pliego rojo, blanco papel o negro, con borde rasgado y un giro de menos de 1,2°.",
+      "Do medir la tipografía de madera en cqw del contenedor `afiche`.",
+      "Do usar la segunda tinta corrida solo en madera blanca grande sobre papel rojo.",
+      "Do poner la segunda línea de un título debajo, a 0,46 em y en rojo.",
+      "Do decir el estado con marcas hechas a mano (sello, tachón, check) y no con colores.",
+      "Do dejar que cada hora de la cartelera sea un enlace real a la reserva con esa hora elegida.",
+      "Do apagar pegado y estampado con movimiento reducido."
     ],
     "donts": [
       "Don't usar el rojo puro (#FF0000) fuera de «libres», el ahora y el avance; errores y acciones destructivas van en rojo-taller (#C80000).",
@@ -397,7 +617,31 @@
       "Don't añadir sombras de elevación; el sistema es plano.",
       "Don't agregar otros movimientos decorativos además del enfoque de las cifras y la franja que rueda.",
       "Don't mostrar centavos ni decimales en precios.",
-      "Don't aplicar este sistema al panel de barberos como si ya estuviera rediseñado; queda pendiente."
-    ]
+      "Don't aplicar este sistema al panel de barberos como si ya estuviera rediseñado; queda pendiente.",
+      "Don't mostrar horas tomadas ni tachar huecos en la cartelera.",
+      "Don't poner fotos inventadas o generadas; hasta que lleguen las reales, solo la insignia y el maniquí en semitono.",
+      "Don't hacer que un pliego aparezca desvaneciéndose; se pega, siempre visible.",
+      "Don't llevar el rojo como papel, la segunda tinta ni las sombras de papel a /reservar: allá rige el sistema plano de arriba.",
+      "Don't poner una línea pequeña de categoría encima de un título de pliego; la única línea sobre el título es la de dirección y días del afiche principal, que es dato, no antetítulo."
+    ],
+    "surfaces": {
+      "portada": {
+        "northStar": "El afiche pegado",
+        "overview": "La barbería se anuncia como se anuncia un baile en Chía: pliegos de papel pegados en un muro de concreto, cada uno algo torcido y con el borde rasgado, y el primero trae la cartelera con las horas libres de hoy. Se reserva tocando el afiche.",
+        "keyCharacteristics": [
+          "Muro de concreto gris con grano; encima, pliegos rojo puro, blanco papel y negro llanta, rasgados arriba y abajo y girados menos de 1,2°.",
+          "Barlow Condensed 800 en mayúsculas a escala de tipo de madera, medida en unidades del propio afiche (cqw), con una segunda tinta corrida de registro.",
+          "Atkinson Hyperlegible Next para el texto de interfaz y Atkinson Hyperlegible Mono para horas y puntajes.",
+          "Recortes en semitono de puntos, solo de la insignia y del maniquí del juego.",
+          "El estado es una marca hecha a mano: sello rojo «TUYA» en la hora tocada, AGOTADO tachado con un trazo negro, check rojo en el pedido del juego."
+        ],
+        "declined": "Tachar en la cartelera las horas ya tomadas: declinado. Mostrar horas ocupadas exigiría una consulta pública que expone las citas de cada barbero, y las reglas de seguridad del proyecto lo prohíben. Además, un hueco entre horas libres no se distingue de un descanso, así que el tachón diría algo falso. La cartelera solo muestra horas libres; el tachón se reserva para AGOTADO.",
+        "provenance": {
+          "public/portada/insignia-semitono.png": "Derivada de public/marca/insignia.svg; rasterizar.mjs, 640 px, semitono con marca/herramientas/generar_portada.py (paso 8, tinta negra); sharp. No generada.",
+          "public/portada/maniqui-semitono.png": "Maniquí del juego dibujado por dibujarEscena (components/juego/dibujo.ts) en Edge sin ventana a 900x1200, recortado a 780x1010, semitono con generar_portada.py (paso 8, #111111); 520 px, 16 colores con sharp. No generada por IA."
+        },
+        "pending": "Fotos reales del dueño (barberos, local, cortes). Hasta entonces, solo la insignia y el maniquí en semitono; nunca fotos inventadas."
+      }
+    }
   }
 }

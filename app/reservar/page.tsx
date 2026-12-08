@@ -14,14 +14,25 @@ export const metadata: Metadata = metadatosParaCompartir(
   "/reservar",
 );
 
-export default async function Reservar() {
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+/** La hora que se tocó en la portada (/reservar?barbero=slug&hora=instante), si tiene forma. */
+function preeleccionDe(q: Record<string, string | string[] | undefined>) {
+  const { barbero, hora } = q;
+  if (typeof barbero !== "string" || typeof hora !== "string") return null;
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(barbero) || barbero.length > 40) return null;
+  if (hora.length > 40 || Number.isNaN(Date.parse(hora))) return null;
+  return { barbero, hora };
+}
+
+export default async function Reservar({ searchParams }: Props) {
   // Servicios, barberos y horas cambian todo el tiempo: la página se arma en cada visita, ya con
   // el tablero del primer día con horas (sin esperar a que el navegador lo pida).
   await connection();
-  const [c, tablero] = await Promise.all([catalogo(), tableroHoras({ barbero: null })]);
+  const [c, tablero, q] = await Promise.all([catalogo(), tableroHoras({ barbero: null }), searchParams]);
   // Sin barberos con horario no hay nada que reservar: mejor el aviso que un tablero vacío.
   if (c.ok && c.servicios.length > 0 && c.barberos.length > 0) {
-    return <FlujoReserva catalogo={c} barberoFijo={null} tableroInicial={tablero} />;
+    return <FlujoReserva catalogo={c} barberoFijo={null} tableroInicial={tablero} preeleccion={preeleccionDe(q)} />;
   }
   return (
     <>

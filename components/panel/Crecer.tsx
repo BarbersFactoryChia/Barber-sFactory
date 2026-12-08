@@ -5,9 +5,10 @@ import { useId, useState, useTransition } from "react";
 import { configurarCrecer, marcarCampana } from "@/app/panel/acciones";
 import { mensajeCumpleanos, mensajeNoVuelve } from "@/lib/panel/campanas";
 import { diaYMes, fechaCorta, haceDias } from "@/lib/panel/formato";
-import type { PantallaCrecer } from "@/lib/panel/tipos";
+import type { PantallaConcurso, PantallaCrecer } from "@/lib/panel/tipos";
 import { enlaceWhatsapp } from "@/lib/telefono";
 import { Aviso } from "./Aviso";
+import { ConcursoJuego } from "./ConcursoJuego";
 import { botonPrincipal, botonSecundario, campo, etiqueta } from "./estilos";
 import { Insignia, Seccion, Titulo, Vacio } from "./Piezas";
 
@@ -15,7 +16,7 @@ import { Insignia, Seccion, Titulo, Vacio } from "./Piezas";
  * Campañas a mano: cumpleaños de la semana y clientes que dejaron de venir. Cada botón abre
  * WhatsApp con el mensaje armado para enviarlo uno por uno; nada se envía solo.
  */
-export function Crecer({ datos }: { datos: PantallaCrecer }) {
+export function Crecer({ datos, concurso }: { datos: PantallaCrecer; concurso: PantallaConcurso | null }) {
   const [error, setError] = useState<string | null>(null);
   const [, iniciar] = useTransition();
   const [escritos, setEscritos] = useState<Set<string>>(new Set());
@@ -138,6 +139,8 @@ export function Crecer({ datos }: { datos: PantallaCrecer }) {
           </ul>
         </Seccion>
       )}
+
+      {concurso && <ConcursoJuego datos={concurso} />}
 
       <Seccion titulo="Ajustes" id="crecer-ajustes">
         <Configuracion config={datos.config} />

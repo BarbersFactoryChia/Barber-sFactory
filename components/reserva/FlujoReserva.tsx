@@ -54,15 +54,29 @@ type Props = {
   barberoFijo: string | null;
   /** El tablero del primer día con horas, armado en el servidor para que la página abra con las horas puestas. */
   tableroInicial: RespuestaTablero;
+  /** Hora tocada en la portada (/?barbero&hora): si sigue libre, la página abre con ella elegida. */
+  preeleccion?: { barbero: string; hora: string } | null;
 };
 
-export function FlujoReserva({ catalogo, barberoFijo, tableroInicial }: Props) {
+function eleccionInicial(tablero: RespuestaTablero, pre: Props["preeleccion"]): Eleccion | null {
+  if (!pre || !tablero.ok) return null;
+  const barbero = tablero.barberos.find((b) => b.slug === pre.barbero);
+  const hora = barbero?.horas.find((h) => Date.parse(h.inicio) === Date.parse(pre.hora));
+  return barbero && hora ? { barbero, hora, fila: barbero.slug } : null;
+}
+
+export function FlujoReserva({ catalogo, barberoFijo, tableroInicial, preeleccion = null }: Props) {
   const hoy = catalogo.hoy;
   const [paso, setPaso] = useState<Paso>("hora");
   const t = useTablero(tableroInicial);
-  const [eleccion, setEleccion] = useState<Eleccion | null>(null);
+  const [eleccion, setEleccion] = useState<Eleccion | null>(() => eleccionInicial(tableroInicial, preeleccion));
   const [servicios, setServicios] = useState<string[]>([]);
-  const [aviso, setAviso] = useState<string | null>(null);
+  // Si la hora tocada en la portada ya la tomaron, se avisa y se muestran las que siguen libres.
+  const [aviso, setAviso] = useState<string | null>(() =>
+    preeleccion && !eleccionInicial(tableroInicial, preeleccion) && !Number.isNaN(Date.parse(preeleccion.hora))
+      ? mensajeHoraTomada(preeleccion.hora, true)
+      : null,
+  );
 
   const [nombre, setNombre] = useState("");
   const [telefono, setTelefono] = useState("");

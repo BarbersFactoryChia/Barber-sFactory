@@ -11,6 +11,15 @@
         ],
         "createdAt": "2026-12-07T20:25:16.306Z",
         "reason": "Claude: la barra izquierda de los bloques de cita codifica el estado (reservada, en curso, cobrada, no llegó), convención de las vistas de agenda; no es decoración"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "components/juego/juego.module.css"
+        ],
+        "createdAt": "2026-12-08T22:15:03.552Z",
+        "reason": "Claude triage: .mecha span is the 6px game timer fuse; the inset red end is the burning tip of the fuse, not a card accent border"
       }
     ]
   }

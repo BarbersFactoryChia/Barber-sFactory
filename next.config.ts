@@ -27,9 +27,6 @@ const nextConfig: NextConfig = {
       { source: "/cita/:path*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
     ];
   },
-  async redirects() {
-    return [{ source: "/", destination: "/reservar", permanent: false }];
-  },
 };
 
 export default nextConfig;

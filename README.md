@@ -1,9 +1,12 @@
 # Barber's Factory
 
-Sistema de gestión de Barber's Factory (Cra. 9 #19A-17, Chía): reservas en línea, agenda, cobro,
-caja diaria, liquidaciones de barberos, inventario, reportes y clientes.
+Sistema de gestión de Barber's Factory (Cra. 9 #19A-17, Chía): página principal con el juego
+«Modo barbero», reservas en línea, agenda, cobro, caja diaria, liquidaciones de barberos,
+inventario, reportes y clientes.
 
-- Reservas de los clientes: https://reservas.barbersfactory.workers.dev
+- Página principal (la que encuentra Google): https://reservas.barbersfactory.workers.dev
+- Reservas de los clientes: https://reservas.barbersfactory.workers.dev/reservar (a esta apuntan
+  los códigos QR)
 - Panel del dueño y los barberos: https://reservas.barbersfactory.workers.dev/entrar
 
 La primera parte de este documento es para el dueño y no necesita saber programación. La parte
@@ -122,6 +125,27 @@ tabla**.
   cuál es el premio.
 - No hay mensajes automáticos: cada mensaje lo envía una persona.
 
+## La página principal y el concurso del juego
+
+La página principal muestra las horas libres de hoy (al tocar una, se abre la reserva con esa hora
+ya elegida), los precios, los barberos, cómo llegar y el horario. Todo sale de la base: si cambias
+un precio o un horario en el panel, la página cambia sola.
+
+**Modo barbero** es un reto de 60 segundos: cada día hay un pedido distinto (por ejemplo, «Cresta:
+lados con máquina #1, arriba con tijera, cera») y el cliente lo corta en un maniquí. Saca de una a
+tres estrellas, puede compartir la imagen de su corte y entrar al ranking del mes con un apodo
+(nunca se pide el celular).
+
+- En **Crecer → Concurso del juego** escribes el **premio del mes**. Si lo dejas vacío, el ranking
+  sale sin premio.
+- Ahí mismo ves los puntajes del mes, cada uno con su **código de reclamo**, y puedes **ocultar** un
+  apodo que no deba salir en público.
+- El ganador es el primero del ranking al cerrar el mes. Como el apodo es público, el premio se
+  entrega solo a quien muestre el código de ese puntaje: el juego se lo da al entrar al ranking y
+  le pide guardarlo con una captura.
+- Las fotos reales del local y de los barberos se agregan cuando estén listas; la página no usa
+  fotos inventadas.
+
 ## Servicios, precios y temporadas
 
 En **Servicios** se cambian precios y duración. Una **temporada** (por ejemplo, diciembre)
@@ -214,6 +238,24 @@ después de `npm run cf:build`. Cada ejecución se ve en Cloudflare → Workers 
 El panel se instala como aplicación (`public/panel.webmanifest`). Su service worker (`public/sw.js`)
 solo guarda la agenda ya cargada y los archivos que necesita para verse sin internet; todo lo demás
 va siempre a la red, y la página de entrar borra lo guardado al salir.
+
+## La página principal
+
+`app/page.tsx` arma la página con `public.sitio_portada` (horario agregado y ranking del mes),
+el catálogo y el tablero de horas de la reserva; lleva datos estructurados `HairSalon` para Google,
+y `app/sitemap.ts` y `app/robots.ts` la anuncian. El diseño («El afiche pegado») está en
+`components/portada/` y en `DESIGN.md`.
+
+El juego vive en `lib/juego/modelo.ts` (reglas y puntaje, puro y probado) y `components/juego/`
+(canvas 2D, sonidos con WebAudio, imagen para compartir). No usa librerías y se descarga solo al
+tocar «Jugar». Cada partida recibe una ficha firmada con HMAC (`lib/portada/partida.ts`, válida de
+15 s a 20 min y de un solo uso) y `public.concurso_registrar` guarda el puntaje con un límite de 12
+intentos por hora y por IP (solo se guarda su huella) y con un código de reclamo de seis letras que
+genera el servidor y solo ven el jugador y el dueño. Los apodos pasan por un filtro de groserías
+(`lib/portada/apodo.ts`).
+
+Para las fotos reales: `python marca/herramientas/generar_portada.py semitono <foto> <salida.png>`
+las convierte en el semitono de puntos del afiche.
 
 ## Importar el Excel del negocio
 

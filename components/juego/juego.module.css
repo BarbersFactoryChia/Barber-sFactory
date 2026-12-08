@@ -1,0 +1,482 @@
+/* «Modo barbero»: ficha del pedido, la silla (canvas) y el mando con las herramientas. */
+
+.juego {
+  --madera: var(--fuente-display), "Arial Narrow", sans-serif;
+  --cifras: var(--fuente-cifras), ui-monospace, monospace;
+  --interfaz: var(--fuente-interfaz), system-ui, sans-serif;
+  --salida: cubic-bezier(0.16, 1, 0.3, 1);
+  display: grid;
+  gap: 10px;
+  max-width: 460px;
+  scroll-margin-top: 8px;
+}
+
+/* ---------- Ficha del pedido y reloj ---------- */
+
+.ficha {
+  background: #fbfbfa;
+  color: #111111;
+  padding: 10px 14px 6px;
+  box-shadow: 0 1px 1px rgb(17 17 17 / 0.18), 0 6px 14px rgb(17 17 17 / 0.14);
+}
+
+.fichaCabeza {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.fichaPedido {
+  margin: 0;
+  font: 800 34px/0.86 var(--madera);
+  text-transform: uppercase;
+}
+
+.fichaPedido span {
+  display: block;
+  font-size: 0.46em;
+  color: #c80000;
+}
+
+.reloj {
+  margin: 0;
+  font: 700 30px/1 var(--cifras);
+  font-variant-numeric: tabular-nums;
+}
+
+/* La mecha que se va quemando. */
+.mecha {
+  height: 6px;
+  margin: 8px 0 4px;
+  background: #e6e6e8;
+}
+
+.mecha span {
+  display: block;
+  height: 100%;
+  background: #111111;
+  transform-origin: 0 50%;
+  box-shadow: inset -6px 0 0 #ff0000;
+}
+
+.requisitos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 10px;
+}
+
+.requisitos li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  font: 400 14px/1.2 var(--interfaz);
+}
+
+.hecho {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  text-decoration-color: #111111;
+}
+
+.marca {
+  flex: none;
+}
+
+/* ---------- La silla ---------- */
+
+/* La silla nunca empuja las herramientas fuera de la pantalla del celular. */
+.escena {
+  position: relative;
+  width: min(100%, calc((100svh - 300px) * 0.75));
+  min-width: 220px;
+  justify-self: center;
+}
+
+.lienzo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  touch-action: none;
+  cursor: crosshair;
+  background: #fbfbfa;
+  box-shadow: 0 1px 1px rgb(17 17 17 / 0.18), 0 8px 18px rgb(17 17 17 / 0.16);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pista {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 7px 12px 6px;
+  background: #111111;
+  color: #ffffff;
+  font: 800 16px/1 var(--madera);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ---------- Mando ---------- */
+
+.mando {
+  display: grid;
+  gap: 8px;
+}
+
+.herramientas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.herramienta {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 64px;
+  padding: 6px 2px 7px;
+  border: 2px solid #111111;
+  border-radius: 12px;
+  background: #fbfbfa;
+  color: #111111;
+  font: 800 15px/1 var(--madera);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: transform 140ms var(--salida);
+}
+
+.herramienta[aria-checked="true"] {
+  background: #111111;
+  color: #ffffff;
+}
+
+.herramienta:active {
+  transform: scale(0.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .herramienta {
+    transition: none;
+  }
+
+  .herramienta:active {
+    transform: none;
+  }
+}
+
+.filaMando {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.guardas {
+  display: flex;
+  gap: 4px;
+}
+
+.guarda {
+  min-width: 46px;
+  min-height: 44px;
+  border: 2px solid #111111;
+  border-radius: 999px;
+  background: transparent;
+  color: #111111;
+  font: 700 16px/1 var(--cifras);
+  cursor: pointer;
+}
+
+.guarda[aria-checked="true"] {
+  background: #111111;
+  color: #ffffff;
+}
+
+.sonido,
+.listo {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font: 800 17px/1 var(--madera);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.sonido {
+  border: 2px solid #111111;
+  background: transparent;
+  color: #111111;
+}
+
+.sonido[aria-pressed="false"] {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+.listo {
+  border: 0;
+  background: #fbfbfa;
+  color: #111111;
+}
+
+.listo:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ---------- Resultado ---------- */
+
+/* La tarjeta del puntaje va debajo del maniquí, pegada sobre la capa: el corte se ve entero. */
+.resultado {
+  position: relative;
+  z-index: 1;
+  margin: -22px 10px 0;
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding: 12px 14px 10px;
+  background: #111111;
+  color: #ffffff;
+  transform: rotate(-1.2deg);
+}
+
+.estrellas {
+  display: flex;
+  gap: 6px;
+}
+
+.estrellas svg {
+  width: 44px;
+  height: 44px;
+}
+
+.estrellaLlena path {
+  fill: #ff0000;
+}
+
+.estrellaVacia path {
+  fill: none;
+  stroke: #6d6e72;
+  stroke-width: 2;
+}
+
+@keyframes estampar {
+  0% {
+    transform: scale(1.8) rotate(-18deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(0.92) rotate(4deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .estrellaLlena {
+    animation: estampar 380ms var(--salida) both;
+  }
+}
+
+.total {
+  margin: 0;
+  font: 800 64px/0.85 var(--madera);
+  font-variant-numeric: tabular-nums;
+}
+
+.total small {
+  margin-left: 8px;
+  font-size: 22px;
+  text-transform: uppercase;
+  color: #babbbd;
+}
+
+.desglose {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 4px 0 0;
+}
+
+.desglose div {
+  display: flex;
+  gap: 4px;
+  align-items: baseline;
+}
+
+.desglose dt {
+  font: 700 13px/1 var(--madera);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #babbbd;
+}
+
+.desglose dd {
+  margin: 0;
+  font: 700 15px/1 var(--cifras);
+  font-variant-numeric: tabular-nums;
+}
+
+.final {
+  display: grid;
+  gap: 10px;
+}
+
+.reservarCorte {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 58px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: #111111;
+  color: #ffffff;
+  font: 800 22px/1 var(--madera);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-decoration: none;
+}
+
+.botones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.botonBlanco,
+.botonBorde {
+  min-height: 48px;
+  border-radius: 999px;
+  font: 800 18px/1 var(--madera);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.botonBlanco {
+  border: 0;
+  background: #fbfbfa;
+  color: #111111;
+}
+
+.botonBorde {
+  border: 2px solid #111111;
+  background: transparent;
+  color: #111111;
+}
+
+.ranking {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  background: #fbfbfa;
+  color: #111111;
+}
+
+.ranking label {
+  font: 800 18px/1 var(--madera);
+  text-transform: uppercase;
+}
+
+.filaRanking {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.filaRanking input {
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 2px solid #111111;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #111111;
+  font: 400 18px/1 var(--interfaz);
+}
+
+.filaRanking input[aria-invalid="true"] {
+  border-color: #c80000;
+}
+
+.entrar {
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #111111;
+  color: #ffffff;
+  font: 800 17px/1 var(--madera);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.entrar:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.error {
+  margin: 0;
+  color: #c80000;
+  font: 700 15px/1.35 var(--interfaz);
+}
+
+.puesto {
+  margin: 0;
+  padding: 12px 14px;
+  background: #fbfbfa;
+  color: #111111;
+  font: 800 22px/1.1 var(--madera);
+  text-transform: uppercase;
+}
+
+.puesto p {
+  margin: 0;
+}
+
+.puesto .reclamo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 10px;
+  font-size: 15px;
+}
+
+/* El código va como un sello rojo: se ve en la captura y se dicta sin confundir letras. */
+.codigo {
+  padding: 4px 10px 2px;
+  border: 3px double #c80000;
+  color: #c80000;
+  font: 700 24px/1 var(--cifras);
+  letter-spacing: 0.18em;
+  transform: rotate(-2deg);
+}
+
+.puesto .captura {
+  margin-top: 8px;
+  font: 400 14px/1.35 var(--interfaz);
+  text-transform: none;
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}

@@ -524,5 +524,11 @@ export type PantallaCrecer = {
   fidelidad: { id: Id; nombre: string; telefono: string | null; autorizacion: Autorizacion }[];
 };
 
+// --- Concurso del juego Modo barbero (página principal) -----------------
+
+export type PuntajeConcurso = { id: Id; apodo: string; puntaje: number; estrellas: number; codigo: string; oculto: boolean; creadoEn: string };
+
+export type PantallaConcurso = { mes: string; premio: string | null; puntajes: PuntajeConcurso[] };
+
 /** Resultado de una acción del panel. El mensaje de error ya está listo para mostrarse. */
 export type Resultado<T> = { ok: true; datos: T } | { ok: false; error: string };

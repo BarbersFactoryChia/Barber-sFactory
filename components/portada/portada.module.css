@@ -1,0 +1,878 @@
+/*
+ * Portada: afiches de baile pegados en un muro de concreto. Cada sección es un pliego aparte
+ * (rojo, blanco o negro), algo torcido y con el borde rasgado; entre pliego y pliego se ve el muro.
+ * Las medidas de la letra van en cqw: crecen con el ancho del propio afiche, como un impreso.
+ */
+
+.muro {
+  --tinta: #111111;
+  --rojo: #ff0000;
+  --papel: #ffffff;
+  --cemento: #babbbd;
+  --sombra-muro: #6d6e72;
+  --madera: var(--fuente-display), "Arial Narrow", sans-serif;
+  --cifras: var(--fuente-cifras), ui-monospace, monospace;
+  --salida: cubic-bezier(0.16, 1, 0.3, 1);
+
+  min-height: 100dvh;
+  background-color: var(--cemento);
+  background-image: url("/portada/muro.svg"), linear-gradient(180deg, #c3c4c6, #aeb0b2 60%, #a9abad);
+  background-size: 360px 360px, 100% 100%;
+  color: var(--tinta);
+  overflow-x: clip;
+}
+
+/* ---------- Barra superior, pintada directo sobre el muro ---------- */
+
+.barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 14px 16px 6px;
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+.marca b {
+  font: 800 19px/1 var(--madera);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+.pastillaNegra,
+.pastillaRoja {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font: 800 18px/1 var(--madera);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 160ms var(--salida);
+}
+
+.pastillaNegra {
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.pastillaRoja {
+  background: var(--rojo);
+  color: var(--papel);
+}
+
+.pastillaNegra:active,
+.pastillaRoja:active {
+  transform: scale(0.96);
+}
+
+@media (hover: hover) {
+  .pastillaNegra:hover {
+    background: #2a2a2d;
+  }
+  .pastillaRoja:hover {
+    background: #e00000;
+  }
+}
+
+/* ---------- El collage ---------- */
+
+.collage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 34px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 10px 10px 40px 12px;
+}
+
+@media (min-width: 900px) {
+  .collage {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 44px 36px;
+    padding: 12px 28px 56px;
+  }
+  .ancho {
+    grid-column: 1 / -1;
+  }
+  .izquierda {
+    grid-column: 1 / 8;
+  }
+  .derecha {
+    grid-column: 8 / -1;
+    margin-top: 48px;
+  }
+  .izquierdaAngosta {
+    grid-column: 1 / 6;
+    margin-top: 32px;
+  }
+  .derechaAncha {
+    grid-column: 6 / -1;
+  }
+}
+
+/* ---------- Un pliego pegado ---------- */
+
+/* La sombra va en un envoltorio: la máscara del borde rasgado recortaría la del propio pliego. */
+.pegado {
+  filter: drop-shadow(0 2px 2px rgb(17 17 17 / 0.16)) drop-shadow(0 10px 18px rgb(17 17 17 / 0.12));
+  transform: rotate(var(--giro, 0deg));
+  transform-origin: 50% 0;
+  scroll-margin-top: 16px;
+}
+
+.pliego {
+  --borde: 16px;
+  position: relative;
+  container: afiche / inline-size;
+  background: var(--papel-pliego, var(--papel));
+  color: var(--tinta-pliego, var(--tinta));
+  padding: calc(var(--borde) + 14px) 18px calc(var(--borde) + 16px);
+  -webkit-mask:
+    var(--arriba, url("/portada/rasgado-arriba-1.svg")) top / 100% var(--borde) no-repeat,
+    linear-gradient(#000 0 0) center / 100% calc(100% - 2 * var(--borde) + 2px) no-repeat,
+    var(--abajo, url("/portada/rasgado-abajo-1.svg")) bottom / 100% var(--borde) no-repeat;
+  mask:
+    var(--arriba, url("/portada/rasgado-arriba-1.svg")) top / 100% var(--borde) no-repeat,
+    linear-gradient(#000 0 0) center / 100% calc(100% - 2 * var(--borde) + 2px) no-repeat,
+    var(--abajo, url("/portada/rasgado-abajo-1.svg")) bottom / 100% var(--borde) no-repeat;
+}
+
+/* Grano del papel: el mismo del muro, apenas, multiplicado sobre la tinta. */
+.pliego::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/portada/muro.svg") 0 0 / 360px 360px;
+  opacity: 0.14;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.rojo {
+  --papel-pliego: var(--rojo);
+  --tinta-pliego: var(--tinta);
+}
+
+.blanco {
+  --papel-pliego: #fbfbfa;
+  --tinta-pliego: var(--tinta);
+}
+
+.negro {
+  --papel-pliego: var(--tinta);
+  --tinta-pliego: var(--papel);
+}
+
+.negro::after {
+  mix-blend-mode: screen;
+  opacity: 0.1;
+}
+
+.borde2 {
+  --arriba: url("/portada/rasgado-arriba-2.svg");
+  --abajo: url("/portada/rasgado-abajo-2.svg");
+}
+
+.borde3 {
+  --arriba: url("/portada/rasgado-arriba-3.svg");
+  --abajo: url("/portada/rasgado-abajo-3.svg");
+}
+
+/* Se pega al muro: baja girando un poco más y se asienta. Siempre visible, nunca aparece de la nada. */
+@keyframes pegar {
+  from {
+    transform: translateY(-22px) rotate(calc(var(--giro, 0deg) - 2.4deg));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .alCargar {
+    animation: pegar 760ms var(--salida) both;
+  }
+
+  @supports (animation-timeline: view()) {
+    .alVer {
+      animation: pegar linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 65%;
+    }
+  }
+}
+
+/* ---------- Encabezados de madera ---------- */
+
+.titulo {
+  font-family: var(--madera);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.82;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+/* Segunda línea del encabezado, a medio tamaño y en rojo. */
+.titulo span {
+  display: block;
+  font-size: 0.46em;
+  color: var(--rojo);
+  letter-spacing: 0.01em;
+  margin-top: 0.08em;
+}
+
+.blanco .titulo span {
+  color: #c80000;
+}
+
+.dato {
+  font: 700 15px/1.1 var(--madera);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ---------- Afiche principal ---------- */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  position: relative;
+}
+
+.heroDatos {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 6px;
+  font: 700 clamp(14px, 4cqw, 18px) / 1.1 var(--madera);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.heroDatos a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.h1 {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  font-family: var(--madera);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.8;
+  letter-spacing: -0.012em;
+}
+
+.h1Barberia {
+  display: block;
+  /* Con interlínea 0.8 la tilde de la Í sube por encima de la línea: este aire la separa del dato de arriba. */
+  padding-top: 0.12em;
+  font-size: 25.4cqw;
+  color: var(--tinta);
+}
+
+.h1En,
+.h1Chia {
+  display: block;
+  font-size: 40.5cqw;
+  color: var(--papel);
+  /* Segunda tinta corrida de registro, como en la imprenta. */
+  text-shadow: 0.022em 0.016em 0 var(--tinta);
+  margin-left: -0.02em;
+}
+
+.semitono {
+  position: absolute;
+  z-index: 1;
+  right: -1cqw;
+  top: 29cqw;
+  width: 50cqw;
+  height: auto;
+  transform: rotate(8deg);
+  pointer-events: none;
+  user-select: none;
+}
+
+.cartelera {
+  position: relative;
+  z-index: 3;
+  margin: 18px -4px 0;
+  padding: 12px 12px 8px;
+  background: #fbfbfa;
+  color: var(--tinta);
+  transform: rotate(0.7deg);
+  box-shadow: 0 1px 1px rgb(17 17 17 / 0.18), 0 6px 14px rgb(17 17 17 / 0.14);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cartelera {
+    animation: pegar 760ms 140ms var(--salida) both;
+    --giro: 0.7deg;
+  }
+}
+
+.carteleraTitulo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 4px;
+}
+
+.carteleraTitulo h2 {
+  font: 800 clamp(34px, 10cqw, 52px) / 0.85 var(--madera);
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.carteleraTitulo p {
+  margin: 0;
+  font: 700 clamp(14px, 4cqw, 17px) / 1 var(--madera);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #c80000;
+  text-align: right;
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  border-top: 2px solid var(--tinta);
+  padding: 8px 0;
+}
+
+@container afiche (min-width: 420px) {
+  .fila {
+    grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr);
+    align-items: center;
+  }
+}
+
+.filaNombre {
+  font: 800 20px/1 var(--madera);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+.filas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.horas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hora {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 13px 8px 0;
+  border: 2px solid var(--tinta);
+  border-radius: 999px;
+  color: var(--tinta);
+  background: transparent;
+  font: 700 16px/1 var(--cifras);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  transition: transform 160ms var(--salida), background-color 160ms;
+}
+
+.hora small {
+  font: 700 10px/1 var(--cifras);
+  letter-spacing: 0.02em;
+}
+
+@media (hover: hover) {
+  .hora:hover {
+    background: #f1f1f2;
+  }
+}
+
+.hora:active {
+  transform: scale(0.95);
+}
+
+/* El sello rojo que cae sobre la hora tocada. */
+.sello {
+  position: absolute;
+  inset: -9px -12px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transform: rotate(-11deg);
+}
+
+.sello svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+@keyframes estampar {
+  0% {
+    transform: rotate(-4deg) scale(1.7);
+    opacity: 0;
+    filter: blur(3px);
+  }
+  55% {
+    transform: rotate(-12deg) scale(0.94);
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    transform: rotate(-11deg) scale(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sello {
+    animation: estampar 320ms var(--salida) both;
+  }
+}
+
+.otras {
+  composes: hora;
+  min-width: 0;
+  padding: 10px 12px 0;
+  font: 800 16px/1 var(--madera);
+  text-transform: uppercase;
+  border-style: dashed;
+}
+
+/* Barbero sin horas ese día: el letrero tachado a mano, y su próxima hora. */
+.agotado {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tachon {
+  position: relative;
+  font: 800 22px/1 var(--madera);
+  text-transform: uppercase;
+  color: var(--sombra-muro);
+  padding: 2px 4px;
+}
+
+.tachon::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  top: 46%;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--tinta);
+  transform: rotate(-7deg);
+}
+
+.proxima {
+  font: 700 15px/1.2 var(--fuente-interfaz), system-ui, sans-serif;
+  color: var(--tinta);
+  text-underline-offset: 4px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.sinHoras {
+  margin: 6px 0 4px;
+  font: 400 16px/1.4 var(--fuente-interfaz), system-ui, sans-serif;
+}
+
+.entrada {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 22px -18px calc(-1 * (var(--borde) + 16px));
+  padding: 16px 18px calc(var(--borde) + 16px);
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.entrada p {
+  margin: 0;
+  font: 700 15px/1.05 var(--madera);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--cemento);
+}
+
+.entrada strong {
+  display: block;
+  font: 800 clamp(38px, 11cqw, 56px) / 1 var(--madera);
+  letter-spacing: 0;
+  color: var(--papel);
+  font-variant-numeric: tabular-nums;
+}
+
+/* En pantallas anchas el afiche se arma a dos columnas: el título y la cartelera. */
+@container afiche (min-width: 760px) {
+  .hero {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    /* Datos, cartelera, lo que sobra del título (donde va la insignia) y la franja de precio. */
+    grid-template-rows: auto auto 1fr auto;
+    column-gap: 4cqw;
+    align-items: start;
+  }
+  .heroDatos {
+    grid-column: 1 / -1;
+  }
+  .h1Barberia {
+    font-size: 13.4cqw;
+  }
+  .h1En,
+  .h1Chia {
+    font-size: 21.5cqw;
+  }
+  .h1 {
+    grid-column: 1;
+    grid-row: 2 / span 2;
+  }
+  /* La cartelera es lo que se usa: en escritorio crece y la insignia queda metida bajo su esquina. */
+  .cartelera {
+    grid-column: 2;
+    grid-row: 2;
+    margin: 2cqw 0 0;
+    padding: 16px 18px 10px;
+  }
+  .fila {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 12px 0;
+  }
+  .filaNombre {
+    font-size: 28px;
+  }
+  .hora {
+    min-height: 48px;
+    padding: 13px 12px 0;
+    font-size: 21px;
+  }
+  .hora small {
+    font-size: 12px;
+  }
+  .semitono {
+    position: relative;
+    grid-column: 2;
+    grid-row: 3;
+    justify-self: start;
+    top: auto;
+    right: auto;
+    width: 19cqw;
+    margin: -4.5cqw 0 0 2cqw;
+  }
+  .entrada {
+    grid-column: 1 / -1;
+    grid-row: 4;
+  }
+}
+
+/* ---------- Lista de precios ---------- */
+
+
+.lista {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+.servicio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 10px;
+  align-items: baseline;
+  padding: 10px 0 9px;
+  border-top: 2px solid var(--tinta);
+}
+
+.servicio:last-child {
+  border-bottom: 2px solid var(--tinta);
+}
+
+.servicioNombre {
+  font: 800 clamp(24px, 8cqw, 36px) / 0.95 var(--madera);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.servicioPrecio {
+  font: 800 clamp(24px, 8cqw, 36px) / 0.95 var(--madera);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.servicioPrecio small {
+  display: block;
+  font: 700 12px/1 var(--madera);
+  letter-spacing: 0.06em;
+  color: var(--sombra-muro);
+}
+
+.servicioNota {
+  grid-column: 1 / -1;
+  margin: 4px 0 0;
+  font: 400 15px/1.35 var(--fuente-interfaz), system-ui, sans-serif;
+  color: #4a4b4f;
+}
+
+.pieAfiche {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.pieAfiche p {
+  margin: 0;
+  font: 400 15px/1.4 var(--fuente-interfaz), system-ui, sans-serif;
+  max-width: 34ch;
+}
+
+/* ---------- La nómina (barberos) ---------- */
+
+
+.jugadores {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  counter-reset: dorsal;
+}
+
+.jugador {
+  counter-increment: dorsal;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 2px solid rgb(255 255 255 / 0.85);
+}
+
+.jugador::before {
+  content: counter(dorsal);
+  grid-row: span 2;
+  font: 800 clamp(54px, 17cqw, 84px) / 0.8 var(--madera);
+  color: var(--rojo);
+  font-variant-numeric: tabular-nums;
+  min-width: 0.7em;
+}
+
+.jugadorNombre {
+  font: 800 clamp(30px, 10cqw, 48px) / 0.9 var(--madera);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  color: var(--papel);
+  text-decoration: none;
+}
+
+.jugadorNombre:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+}
+
+.jugadorDato {
+  margin: 4px 0 0;
+  font: 400 15px/1.35 var(--fuente-interfaz), system-ui, sans-serif;
+  color: #d6d6d8;
+}
+
+.jugadorDato a {
+  color: var(--papel);
+}
+
+.foto {
+  grid-row: span 2;
+  width: clamp(72px, 22cqw, 120px);
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.35);
+}
+
+/* ---------- Cómo llegar y horario ---------- */
+
+
+.direccion {
+  margin: 12px 0 4px;
+  font: 800 clamp(40px, 15cqw, 76px) / 0.86 var(--madera);
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+
+.direccion span {
+  display: block;
+  font-size: 0.42em;
+  color: #c80000;
+  letter-spacing: 0.02em;
+}
+
+.tablaHorario {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 16px;
+  font: 400 16px/1.3 var(--fuente-interfaz), system-ui, sans-serif;
+}
+
+.tablaHorario th,
+.tablaHorario td {
+  padding: 9px 0;
+  border-top: 2px solid var(--tinta);
+  text-align: left;
+}
+
+.tablaHorario td {
+  text-align: right;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tablaHorario th {
+  font: 800 20px/1 var(--madera);
+  text-transform: uppercase;
+}
+
+.cerrado {
+  color: var(--sombra-muro);
+}
+
+.cerrado td {
+  font-family: var(--madera);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 17px;
+}
+
+/* ---------- Preguntas ---------- */
+
+
+.pregunta {
+  border-top: 2px solid var(--tinta);
+}
+
+.pregunta:last-of-type {
+  border-bottom: 2px solid var(--tinta);
+}
+
+.pregunta summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 0;
+  cursor: pointer;
+  list-style: none;
+  font: 800 clamp(21px, 6.4cqw, 28px) / 1 var(--madera);
+  text-transform: uppercase;
+}
+
+.pregunta summary::-webkit-details-marker {
+  display: none;
+}
+
+.pregunta summary svg {
+  flex: none;
+  transition: transform 220ms var(--salida);
+}
+
+.pregunta[open] summary svg {
+  transform: rotate(45deg);
+}
+
+/* Con movimiento reducido el botón no se encoge y la cruz cambia sin girar. */
+@media (prefers-reduced-motion: reduce) {
+  .pastillaNegra,
+  .pastillaRoja,
+  .hora,
+  .pregunta summary svg {
+    transition: none;
+  }
+
+  .pastillaNegra:active,
+  .pastillaRoja:active,
+  .hora:active {
+    transform: none;
+  }
+}
+
+.pregunta p {
+  margin: 0 0 14px;
+  max-width: 60ch;
+  font: 400 16px/1.5 var(--fuente-interfaz), system-ui, sans-serif;
+}
+
+/* ---------- Pie, pintado sobre el muro ---------- */
+
+.pie {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 8px 16px 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  font: 400 14px/1.4 var(--fuente-interfaz), system-ui, sans-serif;
+  color: #2a2a2d;
+}
+
+.pie a {
+  color: inherit;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pie a:hover {
+  color: var(--tinta);
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

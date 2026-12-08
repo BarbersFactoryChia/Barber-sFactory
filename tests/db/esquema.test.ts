@@ -59,6 +59,7 @@ describe("seguridad del esquema", () => {
         order by 1`,
     );
     expect(enPublic.map((f) => f.funcion)).toEqual([
+      "concurso_registrar",
       "equipo_registrar",
       "importar_clientes",
       "importar_conciliacion",
@@ -89,6 +90,9 @@ describe("seguridad del esquema", () => {
       "panel_clientes_buscar",
       "panel_cobrar",
       "panel_cobro_preparar",
+      "panel_concurso",
+      "panel_concurso_config",
+      "panel_concurso_ocultar",
       "panel_crecer",
       "panel_crecer_config",
       "panel_descartar_duplicado",
@@ -127,6 +131,7 @@ describe("seguridad del esquema", () => {
       "reserva_horas",
       "reserva_mover",
       "reserva_tablero",
+      "sitio_portada",
     ]);
     for (const f of enPublic) {
       // Las del panel corren con la sesión del usuario y revisan dentro quién es y qué puede ver.
