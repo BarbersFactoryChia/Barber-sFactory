@@ -1,0 +1,21 @@
+{
+  "name": "Barber's Factory · Panel",
+  "short_name": "Barber's",
+  "description": "Agenda, cobro y caja de Barber's Factory.",
+  "id": "/panel",
+  "start_url": "/panel",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F1F1F2",
+  "theme_color": "#111111",
+  "lang": "es-CO",
+  "icons": [
+    { "src": "/iconos/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/iconos/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/iconos/icono-mascara-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Atender ahora", "url": "/panel/atender", "icons": [{ "src": "/iconos/icono-192.png", "sizes": "192x192" }] },
+    { "name": "Caja", "url": "/panel/caja", "icons": [{ "src": "/iconos/icono-192.png", "sizes": "192x192" }] }
+  ]
+}

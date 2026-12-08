@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useState, useTransition } from "react";
-import { abrirCaja, cobrar, registrarAutorizacion } from "@/app/panel/acciones";
+import { useEffect, useId, useState, useTransition } from "react";
+import { abrirCaja, canjearFidelidad, cobrar, estadoFidelidad, registrarAutorizacion } from "@/app/panel/acciones";
 import { aPesos, formatearPesos } from "@/lib/dinero";
 import { armarPedido, cambioDePrecio, devuelta, totalVenta, type LineaEnCurso } from "@/lib/panel/cobro";
-import type { ClienteCobro, PreparacionCobro, VentaCobrada } from "@/lib/panel/tipos";
+import type { ClienteCobro, EstadoFidelidad, PreparacionCobro, VentaCobrada } from "@/lib/panel/tipos";
 import { Aviso } from "./Aviso";
 import { botonOpcion, botonPrincipal, botonSecundario, campo, etiqueta } from "./estilos";
 import { SelectorCliente } from "./SelectorCliente";
@@ -56,6 +56,20 @@ export function Cobro({ prep, citaId }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [venta, setVenta] = useState<VentaCobrada | null>(null);
   const [pendiente, iniciar] = useTransition();
+  // Tarjeta de sellos del cliente elegido (se consulta al elegirlo).
+  const [sellos, setSellos] = useState<{ clienteId: string; estado: EstadoFidelidad; premio?: string } | null>(null);
+  const clienteId = cliente?.id ?? null;
+  useEffect(() => {
+    if (!clienteId) return;
+    let vigente = true;
+    estadoFidelidad(clienteId).then((r) => {
+      if (vigente && r.ok) setSellos({ clienteId, estado: r.datos });
+    });
+    return () => {
+      vigente = false;
+    };
+  }, [clienteId]);
+  const fidelidad = sellos && sellos.clienteId === clienteId ? sellos : null;
 
   if (prep.cita?.venta) {
     return (
@@ -148,6 +162,15 @@ export function Cobro({ prep, citaId }: Props) {
     });
   }
 
+  function entregarPremio() {
+    if (!cliente || !fidelidad) return;
+    iniciar(async () => {
+      const r = await canjearFidelidad(cliente.id);
+      if (r.ok) setSellos({ clienteId: cliente.id, estado: { activa: false }, premio: r.datos.premio });
+      else setError(r.error);
+    });
+  }
+
   function autorizar(decision: "otorgada" | "denegada") {
     if (!cliente) return;
     iniciar(async () => {
@@ -212,6 +235,22 @@ export function Cobro({ prep, citaId }: Props) {
           </div>
         </div>
       )}
+
+      {fidelidad?.premio && <Aviso tipo="correcto">Premio entregado: {fidelidad.premio}.</Aviso>}
+      {fidelidad?.estado.activa &&
+        (fidelidad.estado.leToca ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-tarjeta bg-llanta px-4 py-3 text-blanco sobre-oscuro">
+            <p className="font-bold">Completó la tarjeta: le toca {fidelidad.estado.premio}</p>
+            <button type="button" disabled={pendiente} onClick={entregarPremio} className={`${botonSecundario} text-llanta`}>
+              Entregar premio
+            </button>
+          </div>
+        ) : (
+          <p className="text-sm text-navaja">
+            Tarjeta de sellos: <span className="cifras font-bold text-llanta">{fidelidad.estado.visitas}</span> de{" "}
+            <span className="cifras">{fidelidad.estado.cada}</span> visitas
+          </p>
+        ))}
 
       <section aria-labelledby={`${id}-servicios`} className="space-y-2">
         <h2 id={`${id}-servicios`} className={etiqueta}>

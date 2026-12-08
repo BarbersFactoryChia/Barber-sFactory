@@ -16,6 +16,7 @@ import type {
   CitaPanel,
   ClienteBuscado,
   ClienteCobro,
+  EstadoFidelidad,
   HorasPanel,
   PreparacionCobro,
   Resultado,
@@ -277,4 +278,199 @@ export async function cambiarActivo(usuarioId: unknown, activo: unknown): Promis
   const r = await equipo.cambiarActivo(...entrada.data);
   if (r.ok) refresh();
   return r;
+}
+
+// --- Caja diaria ----------------------------------------------------------
+
+const motivo = (min: number, max: number) => texto(max).min(min);
+
+export async function movimientoCaja(datos: unknown): Promise<Resultado<{ id: string }>> {
+  return ejecutar(
+    z.object({
+      tipo: z.enum(["ingreso", "gasto", "vale", "retiro"]),
+      monto: pesos,
+      concepto: texto(200).optional(),
+      barberoId: id.optional(),
+    }),
+    datos,
+    "panel_caja_movimiento",
+  );
+}
+
+export async function anularMovimientoCaja(datos: unknown): Promise<Resultado<null>> {
+  return ejecutar(z.object({ movimientoId: id, motivo: motivo(5, 200) }), datos, "panel_caja_anular");
+}
+
+export async function cerrarCaja(datos: unknown): Promise<Resultado<{ esperado: number; contado: number; diferencia: number }>> {
+  return ejecutar(
+    z.object({
+      contado: pesos,
+      observaciones: texto(500).optional(),
+      faltanteBarberoId: id.optional(),
+      conteo: z.record(z.string().regex(/^\d{2,6}$/), z.number().int().min(0).max(10_000)).optional(),
+    }),
+    datos,
+    "panel_caja_cerrar",
+  );
+}
+
+export async function anularVenta(datos: unknown): Promise<Resultado<{ numero: number; efectivo: number; cajaCerrada: boolean }>> {
+  return ejecutar(z.object({ visitaId: id, motivo: motivo(5, 300) }), datos, "panel_venta_anular");
+}
+
+// --- Clientes -------------------------------------------------------------
+
+export async function guardarCliente(datos: unknown): Promise<Resultado<null>> {
+  return ejecutar(
+    z.object({
+      id,
+      nombre: texto(80).optional(),
+      telefono: texto(20).optional(),
+      cumpleDia: z.number().int().min(1).max(31).nullable().optional(),
+      cumpleMes: z.number().int().min(1).max(12).nullable().optional(),
+      notas: texto(1000),
+    }),
+    datos,
+    "panel_cliente_guardar",
+  );
+}
+
+export async function fusionarClientes(datos: unknown): Promise<Resultado<{ id: string }>> {
+  return ejecutar(z.object({ conservarId: id, fusionarId: id }), datos, "panel_fusionar");
+}
+
+export async function descartarDuplicado(sugerenciaId: unknown): Promise<Resultado<null>> {
+  return ejecutar(z.object({ sugerenciaId: id }), { sugerenciaId }, "panel_descartar_duplicado");
+}
+
+export async function estadoFidelidad(clienteId: unknown): Promise<Resultado<EstadoFidelidad>> {
+  return ejecutar(z.object({ clienteId: id }), { clienteId }, "panel_fidelidad", false);
+}
+
+export async function canjearFidelidad(clienteId: unknown): Promise<Resultado<{ premio: string }>> {
+  return ejecutar(z.object({ clienteId: id }), { clienteId }, "panel_fidelidad_canjear", false);
+}
+
+// --- Inventario (solo el dueño; la base lo verifica) ----------------------
+
+const textoOpcional = (max: number) => texto(max).nullable();
+
+export async function guardarProducto(datos: unknown): Promise<Resultado<{ id: string }>> {
+  return ejecutar(
+    z.object({
+      id: id.nullable(),
+      nombre: texto(80),
+      codigo: textoOpcional(40),
+      marca: textoOpcional(60),
+      referencia: textoOpcional(80),
+      color: textoOpcional(40),
+      presentacion: textoOpcional(60),
+      precio: pesos,
+      precioBarbero: pesos.nullable(),
+      costo: pesos.nullable(),
+      stockMinimo: z.number().int().min(0).max(100_000),
+      controlaInventario: z.boolean(),
+      activo: z.boolean(),
+      comisionTipo: z.enum(["ninguna", "porcentaje", "monto_fijo"]),
+      comisionPct: z.number().int().min(0).max(100).nullable(),
+      comisionMonto: pesos.nullable(),
+    }),
+    datos,
+    "panel_producto_guardar",
+  );
+}
+
+export async function movimientoInventario(datos: unknown): Promise<Resultado<{ id: string; stock: number }>> {
+  return ejecutar(
+    z.object({
+      productoId: id,
+      tipo: z.enum(["entrada", "ajuste", "consumo_interno", "salida_barbero", "devolucion"]),
+      cantidad: z.number().int().min(1).max(100_000).optional(),
+      conteo: z.number().int().min(0).max(100_000).optional(),
+      costoUnitario: pesos.optional(),
+      barberoId: id.optional(),
+      motivo: texto(200).optional(),
+    }),
+    datos,
+    "panel_inventario_movimiento",
+  );
+}
+
+export async function anularMovimientoInventario(datos: unknown): Promise<Resultado<null>> {
+  return ejecutar(z.object({ movimientoId: id, motivo: motivo(5, 200) }), datos, "panel_inventario_anular");
+}
+
+// --- Cargos y liquidaciones (el dueño; la base lo verifica) --------------
+
+export async function crearCargo(datos: unknown): Promise<Resultado<{ id: string }>> {
+  return ejecutar(
+    z.object({
+      barberoId: id,
+      tipo: z.enum(["arriendo", "faltante", "otro"]),
+      monto: pesos,
+      concepto: texto(200),
+      fecha: fecha.optional(),
+    }),
+    datos,
+    "panel_cargo_crear",
+  );
+}
+
+export async function anularCargo(datos: unknown): Promise<Resultado<null>> {
+  return ejecutar(z.object({ cargoId: id, motivo: motivo(5, 200) }), datos, "panel_cargo_anular");
+}
+
+export async function crearLiquidacion(datos: unknown): Promise<Resultado<{ id: string }>> {
+  return ejecutar(
+    z.object({
+      barberoId: id,
+      desde: fecha,
+      hasta: fecha,
+      arriendo: z.boolean(),
+      cargosExcluidos: z.array(id).max(200),
+      ajustes: z.array(z.object({ descripcion: texto(200), monto: z.number().int().min(-10_000_000).max(10_000_000) })).max(20),
+      observaciones: texto(500).optional(),
+    }),
+    datos,
+    "panel_liquidacion_crear",
+    false,
+  );
+}
+
+export async function aprobarLiquidacion(liquidacionId: unknown): Promise<Resultado<null>> {
+  return ejecutar(z.object({ id }), { id: liquidacionId }, "panel_liquidacion_aprobar");
+}
+
+export async function descartarLiquidacion(liquidacionId: unknown): Promise<Resultado<null>> {
+  return ejecutar(z.object({ id }), { id: liquidacionId }, "panel_liquidacion_descartar", false);
+}
+
+export async function pagarLiquidacion(datos: unknown): Promise<Resultado<null>> {
+  return ejecutar(
+    z.object({ id, pagos: z.array(z.object({ metodoPagoId: id, monto: pesos })).min(1).max(4) }),
+    datos,
+    "panel_liquidacion_pagar",
+  );
+}
+
+export async function anularLiquidacion(datos: unknown): Promise<Resultado<null>> {
+  return ejecutar(z.object({ id, motivo: motivo(5, 300) }), datos, "panel_liquidacion_anular");
+}
+
+// --- Crecer (solo el dueño) ----------------------------------------------
+
+export async function marcarCampana(datos: unknown): Promise<Resultado<null>> {
+  return ejecutar(z.object({ clienteId: id, tipo: z.enum(["cumpleanos", "no_vuelve"]) }), datos, "panel_campana_marcar");
+}
+
+export async function configurarCrecer(datos: unknown): Promise<Resultado<null>> {
+  return ejecutar(
+    z.object({
+      visitas: z.number().int().min(2).max(50).nullable(),
+      premio: texto(120).nullable(),
+      diasSinVolver: z.number().int().min(15).max(365),
+    }),
+    datos,
+    "panel_crecer_config",
+  );
 }

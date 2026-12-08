@@ -1,10 +1,145 @@
 # Barber's Factory
 
 Sistema de gestión de Barber's Factory (Cra. 9 #19A-17, Chía): reservas en línea, agenda, cobro,
-caja diaria, liquidaciones de barberos e inventario.
+caja diaria, liquidaciones de barberos, inventario, reportes y clientes.
 
-> En construcción. Este README cubre la parte técnica de lo que ya existe. La guía para el dueño
-> (sin programación) llega al final.
+- Reservas de los clientes: https://reservas.barbersfactory.workers.dev
+- Panel del dueño y los barberos: https://reservas.barbersfactory.workers.dev/entrar
+
+La primera parte de este documento es para el dueño y no necesita saber programación. La parte
+técnica empieza en [Para programadores](#para-programadores).
+
+# Guía para el dueño
+
+## Entrar
+
+1. Abre la dirección del panel y escribe tu usuario y tu contraseña (no se usa correo).
+2. Cada barbero entra con su propio usuario. El dueño los crea en **Equipo → Nuevo usuario** y les
+   da una contraseña temporal; la primera vez, el sistema les pide cambiarla.
+3. Para salir, toca tu inicial (arriba a la derecha) → **Salir**. Hazlo siempre en un teléfono
+   prestado: al salir se borra también la agenda guardada en ese teléfono.
+
+### Instalar el panel en el celular
+
+- **Android (Chrome):** con el panel abierto, menú ⋮ → **Instalar aplicación** (o **Agregar a la
+  pantalla principal**).
+- **iPhone (Safari):** botón Compartir → **Agregar a inicio**.
+
+Queda un ícono de Barber's Factory que abre el panel a pantalla completa. Si se va el internet, la
+agenda que ya se había cargado se sigue viendo, con un aviso amarillo de «Sin conexión». Para cobrar
+o hacer cambios hace falta internet.
+
+## La agenda
+
+- **Agenda** muestra el día con una columna por barbero. Las flechas cambian de día; **Todos** o el
+  nombre de un barbero filtran.
+- **Agendar** crea una cita a nombre de un cliente (los clientes también reservan solos desde la
+  página de reservas). **Bloquear** cierra un rato o un día completo de un barbero (almuerzo,
+  diligencia, vacaciones).
+- Al tocar una cita: **Iniciar** cuando el cliente se sienta en la silla, **No llegó** si no vino,
+  **Mover** para cambiarla de hora, **Cancelar la cita** si la cancelan, y **Cobrar** al terminar.
+- Los horarios de cada barbero se cambian en **Horarios**.
+
+## Cobrar
+
+1. Toca **Atender ahora** (siempre está arriba) o **Cobrar** desde una cita.
+2. Elige el barbero y busca al cliente por nombre o celular; si es nuevo, **Nuevo**.
+3. Si el cliente no ha dado su autorización de datos, pregúntale y marca **Autoriza** o **No
+   autoriza**. Sin autorización no se le escribe por WhatsApp para campañas.
+4. Toca los servicios, y en **Productos y bebidas** lo que se lleve.
+5. Escoge la propina (si hay) y el medio de pago: **Efectivo** o **QR Bold**. Si paga con los dos,
+   toca **Dividir pago** y escribe cuánto va por cada uno.
+6. **Cobrar**. La venta queda guardada con su número y la comisión del barbero.
+
+Si el cliente tiene la tarjeta de sellos activa, al cobrar aparece cuántas visitas lleva y, cuando
+le toca el premio, un aviso con **Entregar premio**.
+
+Una venta cobrada no se borra: si hubo un error, en **Ventas** se abre la venta y se toca **Anular
+venta**, escribiendo el motivo. Queda registrado quién la anuló y por qué.
+
+## La caja del día
+
+1. **Abrir caja** al empezar el día, con la **Base** (el efectivo con que arranca el cajón).
+2. Durante el día, desde **Caja**:
+   - **Registrar gasto**: lo que se paga en efectivo (aseo, insumos, domicilios).
+   - **Dar vale**: efectivo que se le adelanta a un barbero; se le descuenta en su liquidación.
+   - **Entrada de dinero**: efectivo que entra y no es una venta.
+   - **Retiro**: efectivo que el dueño saca del cajón.
+3. Arriba se ve siempre el **efectivo que debe haber** en el cajón.
+4. **Cerrar caja** al final: cuenta el efectivo (el total o billete por billete) y el sistema dice
+   si **cuadra**, si **sobra** o si **falta**. Un faltante se puede cargar a un barbero; en ese caso
+   se le descuenta en la próxima liquidación. Escribe en **Observaciones** lo que haga falta
+   explicar.
+
+Las propinas en efectivo salen del cajón para el barbero el mismo día; por eso no suman al efectivo
+que debe haber. El dueño ve el historial de cajas cerradas en la misma pantalla.
+
+## Liquidar a un barbero
+
+1. En **Liquidaciones**, cada barbero muestra lo que tiene pendiente: comisiones, vales y cargos.
+2. **Agregar cargo** registra arriendos, faltantes u otros descuentos. Los productos que un barbero
+   se lleva del inventario y los faltantes de caja se cargan solos.
+3. **Preparar liquidación** en la tarjeta del barbero: revisa el periodo (desde el día siguiente a
+   su última liquidación), las ventas incluidas, los cargos (puedes dejar alguno por fuera) y el
+   arriendo. Con **Agregar ajuste** se suma o descuenta algo puntual.
+4. **Guardar borrador**. El borrador se puede descartar.
+5. **Aprobar liquidación**: desde ese momento los valores quedan fijos.
+6. **Pagar**: en efectivo sale de la caja abierta; también se puede pagar por QR Bold. Si el neto da
+   negativo, el barbero queda debiendo y ese saldo pasa a su próxima liquidación.
+7. **Imprimir** saca una hoja limpia con los conceptos y espacio para las dos firmas.
+
+Una liquidación aprobada sin pagos se puede **Anular** con motivo; con pagos registrados, no.
+
+## Clientes
+
+- **Clientes** busca por nombre o celular. La ficha muestra visitas, gasto, servicios y barberos de
+  siempre, próximas citas, notas y la autorización de datos. **Editar** cambia nombre, celular,
+  cumpleaños y notas.
+- **Clientes repetidos**: cuando dos fichas parecen la misma persona, el sistema lo avisa. Compara las
+  dos y toca **Quedarse con esta ficha** para unirlas, o **No son la misma persona**.
+
+## Inventario
+
+- **Nuevo producto** con su precio de venta, su costo y el mínimo para pedir.
+- **Mover** registra una entrada (compra), un conteo, un producto que **se lleva un barbero** (se le
+  carga en la liquidación), el uso del local o una devolución.
+- Arriba se ve el valor del inventario al costo y cuántos productos están por pedir.
+
+## Reportes
+
+Ventas del periodo (este mes, mes pasado, últimos 7 o 30 días, este año, o fechas a mano):
+vendido, lo que queda al negocio después de comisiones y costo de productos, comparación con el
+periodo anterior, ventas por día, por barbero, por medio de pago, por servicio, por día de la semana
+y por hora, clientes nuevos y recurrentes, y los últimos 12 meses. Cada gráfico tiene **Ver en
+tabla**.
+
+## Crecer: clientes que vuelvan
+
+- **Cumpleaños de esta semana** y **Clientes que no vuelven** (los que vinieron dos veces o más y
+  llevan un tiempo sin volver). El botón de WhatsApp abre el chat con un mensaje ya escrito; tú lo
+  revisas y lo envías. Solo aparecen clientes con autorización de datos y celular válido.
+- **Tarjeta de sellos**: en **Ajustes** de la misma pantalla se activa, se dice cada cuántas visitas y
+  cuál es el premio.
+- No hay mensajes automáticos: cada mensaje lo envía una persona.
+
+## Servicios, precios y temporadas
+
+En **Servicios** se cambian precios y duración. Una **temporada** (por ejemplo, diciembre)
+tiene sus propios precios y puede ofrecer o quitar servicios solo durante esas fechas. En **Equipo**
+se crean y desactivan usuarios del panel y se da una contraseña temporal nueva a quien la olvide.
+En **Horarios** va el horario semanal de cada barbero, si recibe reservas en línea y su WhatsApp.
+
+## Cuidados
+
+- La base de datos está en el plan gratuito de Supabase. Ese plan **no guarda copias de seguridad
+  que se puedan descargar** y **pausa el proyecto si pasa una semana sin uso**; con el uso diario no
+  se pausa. Si se pausa, se reactiva entrando a supabase.com.
+- Conviene que un abogado revise el texto de la política de datos (/politica-de-datos) antes de
+  pedir autorizaciones a todos los clientes.
+- Los datos de los clientes (nombres, celulares, cumpleaños) no se comparten ni se copian fuera del
+  sistema.
+
+# Para programadores
 
 ## Requisitos
 
@@ -46,14 +181,32 @@ caja diaria, liquidaciones de barberos e inventario.
 
 ## Comandos
 
-| Comando             | Qué hace                                                        |
-| ------------------- | --------------------------------------------------------------- |
-| `npm run dev`       | Servidor de desarrollo en http://localhost:3000                 |
-| `npm run build`     | Compila para producción                                         |
-| `npm start`         | Sirve la versión compilada                                      |
-| `npm test`          | Pruebas (incluye las de base de datos, sin Docker)              |
-| `npm run verificar` | Lint, tipos y pruebas                                           |
-| `npm run importar`  | Importador del Excel (ver abajo)                                |
+| Comando                | Qué hace                                                              |
+| ---------------------- | --------------------------------------------------------------------- |
+| `npm run dev`          | Servidor de desarrollo en http://localhost:3000                       |
+| `npm run dev:demo`     | Igual, pero con una base en memoria y datos ficticios (sin Supabase)  |
+| `npm test`             | Pruebas (incluye las de base de datos, sin Docker)                    |
+| `npm run verificar`    | Lint, tipos y pruebas                                                 |
+| `npm run cf:build`     | Compila para Cloudflare Workers (lo mismo que hace el despliegue)     |
+| `npm run db:pendientes`| Lista las migraciones que faltan en Supabase, sin aplicarlas          |
+| `npm run db:migrar`    | Aplica las migraciones pendientes en Supabase                         |
+| `npm run importar`     | Importador del Excel (ver abajo)                                      |
+| `npm run crear-dueno`  | Crea el usuario del dueño con una contraseña temporal                 |
+
+## Publicar
+
+El sitio corre gratis en Cloudflare Workers con OpenNext. Cada `git push` a `main` lo compila y lo
+publica solo. El orden importa:
+
+1. `npm run verificar` y `npm run cf:build` (el paquete del worker debe quedar por debajo de 3 MiB
+   comprimido).
+2. `npm run db:pendientes` y, si hay migraciones nuevas, `npm run db:migrar`. Las migraciones van
+   antes del código que las usa.
+3. `git push` a `main`.
+
+El panel se instala como aplicación (`public/panel.webmanifest`). Su service worker (`public/sw.js`)
+solo guarda la agenda ya cargada y los archivos que necesita para verse sin internet; todo lo demás
+va siempre a la red, y la página de entrar borra lo guardado al salir.
 
 ## Importar el Excel del negocio
 

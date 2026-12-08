@@ -2,12 +2,18 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { entrarDemo } from "@/app/panel/acciones";
 import { Logo } from "@/components/marca/Logo";
+import { BorrarGuardado } from "@/components/panel/Conexion";
 import { FormularioEntrar } from "@/components/panel/FormularioEntrar";
 import { botonSecundario } from "@/components/panel/estilos";
 import { envSupabase } from "@/lib/env";
 import { yo } from "@/lib/panel/servidor";
 
-export const metadata: Metadata = { title: "Entrar", robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: "Entrar",
+  robots: { index: false, follow: false },
+  manifest: "/panel.webmanifest",
+  appleWebApp: { title: "Barber's", statusBarStyle: "default" },
+};
 
 /** Dirección y llave publicable (pública por diseño), leídas en el servidor al abrir la página. */
 function conexionSupabase() {
@@ -26,6 +32,7 @@ export default async function Entrar() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 px-4 py-10">
+      <BorrarGuardado />
       <div className="flex flex-col items-center gap-3 text-center">
         <Logo variante="insignia" alto={112} />
         <h1 className="font-display text-4xl font-bold uppercase leading-none">Panel</h1>
