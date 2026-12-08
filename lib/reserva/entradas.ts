@@ -23,6 +23,10 @@ export const esquemaHoras = z.union([
 ]);
 export type EntradaHoras = z.infer<typeof esquemaHoras>;
 
+/** Pedir el tablero de horas libres: de todos los barberos o de uno, para un día o el primero con horas. */
+export const esquemaTablero = z.object({ barbero: slug.nullable(), fecha: fecha.optional() }).strict();
+export type EntradaTablero = z.infer<typeof esquemaTablero>;
+
 export const esquemaReserva = z
   .object({
     servicios,

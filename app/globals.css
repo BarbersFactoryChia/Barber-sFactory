@@ -25,11 +25,22 @@
   --radius-tarjeta: 14px;
 
   --ease-taller: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* Salida exponencial: arranca rápido y se asienta suave. */
+  --ease-salida: cubic-bezier(0.16, 1, 0.3, 1);
   --animate-rodar: rodar 600ms linear infinite;
 
   @keyframes rodar {
     to {
       background-position-x: 16px;
+    }
+  }
+
+  /* Las cifras de una hora entran de desenfocadas y bajas a nítidas (el tablero se enciende). */
+  @keyframes enfocar {
+    from {
+      filter: blur(5px);
+      opacity: 0.25;
+      transform: translateY(0.45em);
     }
   }
 }
@@ -45,6 +56,25 @@
 
   body {
     min-height: 100dvh;
+  }
+
+  /* Lo que el navegador dibuja solo también lleva la marca. */
+  ::selection {
+    background-color: var(--color-llanta);
+    color: var(--color-blanco);
+  }
+
+  input,
+  textarea {
+    caret-color: var(--color-rojo-taller);
+  }
+
+  html {
+    scrollbar-color: var(--color-navaja) var(--color-concreto);
+  }
+
+  a {
+    text-underline-offset: 4px;
   }
 
   /* Foco de teclado siempre visible, en dos tonos para que se vea sobre fondos claros y oscuros. */
@@ -83,6 +113,25 @@
 
   .banda-llanta[data-cargando="true"] {
     animation: var(--animate-rodar);
+  }
+
+  /* Tiras que se desplazan de lado (los días): barra delgada con los colores de la marca. */
+  .desliza {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-aro) transparent;
+  }
+}
+
+/*
+ * El enfoque de las cifras. Solo con movimiento permitido: sin él las cifras ya están nítidas
+ * desde el principio (el retraso escalonado no deja nada borroso esperando).
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .enfoque {
+    display: inline-block;
+    animation: enfocar 650ms var(--ease-salida) var(--retraso, 0ms) backwards;
   }
 }
 

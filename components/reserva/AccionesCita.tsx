@@ -5,11 +5,9 @@ import { marca } from "@/config/brand";
 import { crearIcs } from "@/lib/reserva/ics";
 import { nombreServicios, textoParaCompartir } from "@/lib/reserva/mensajes";
 import type { ResumenCita } from "@/lib/reserva/tipos";
+import { botonSecundario, enlaceTexto } from "./estilos";
 
 const sinSuscripcion = () => () => {};
-
-const boton =
-  "toque flex w-full items-center justify-center gap-2 rounded-control bg-blanco px-4 py-3 font-bold ring-1 ring-llanta hover:bg-concreto";
 
 /**
  * Guardar la cita: archivo de calendario, mensaje de WhatsApp con el enlace y copiar el enlace.
@@ -49,22 +47,24 @@ export function AccionesCita({ cita, enlace }: { cita: ResumenCita; enlace: stri
   }
 
   return (
-    <div className="space-y-3">
-      <button type="button" onClick={descargarCalendario} className={boton}>
-        Agregar a mi calendario
-      </button>
-      <a
-        href={`https://wa.me/?text=${encodeURIComponent(textoParaCompartir(cita, url))}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={boton}
-      >
-        Guardar en WhatsApp
-      </a>
-      <div className="rounded-control bg-blanco p-3 ring-1 ring-aro">
-        <p className="text-sm font-bold">Enlace para cancelar o cambiar</p>
-        <p className="cifras mt-1 break-all text-sm text-navaja">{url}</p>
-        <button type="button" onClick={copiar} className="toque mt-2 font-bold underline underline-offset-4">
+    <div className="space-y-5">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <button type="button" onClick={descargarCalendario} className={botonSecundario}>
+          Agregar a mi calendario
+        </button>
+        <a
+          href={`https://wa.me/?text=${encodeURIComponent(textoParaCompartir(cita, url))}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={botonSecundario}
+        >
+          Guardar en WhatsApp
+        </a>
+      </div>
+      <div className="border-t-2 border-llanta pt-3">
+        <p className="font-bold">Enlace para cancelar o cambiar</p>
+        <p className="cifras mt-1 text-sm break-all text-navaja">{url}</p>
+        <button type="button" onClick={copiar} className={"toque " + enlaceTexto}>
           {copiado ? "Copiado" : "Copiar enlace"}
         </button>
         <span className="sr-only" aria-live="polite">

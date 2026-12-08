@@ -1,6 +1,6 @@
 /**
- * Elemento firma: el mango de la navaja del logo. Sus marcas indican los pasos de un flujo
- * (la reserva tiene 5). Las marcas completadas van en negro, la actual en rojo y las pendientes en gris.
+ * Elemento firma: el mango de la navaja del logo. Sus marcas indican los pasos
+ * de la reserva. Las marcas completadas van en negro, la actual en rojo y las pendientes en gris.
  */
 type Props = {
   pasos: readonly string[];
@@ -37,9 +37,6 @@ export function MangoNavaja({ pasos, actual }: Props) {
           </svg>
         </li>
       </ol>
-      <p className="cifras mt-1.5 text-xs text-navaja" aria-hidden="true">
-        {actual + 1}/{total} · {pasos[actual]}
-      </p>
     </nav>
   );
 }

@@ -603,3 +603,97 @@ describe("enlace para cancelar o mover", () => {
     });
   });
 });
+
+type Tablero = {
+  ok: true;
+  fecha: string;
+  dias: { fecha: string; libre: boolean }[];
+  barberos: {
+    slug: string;
+    nombre: string;
+    horas: { inicio: string; hora: string; hastaMin: number }[];
+    proxima: string | null;
+    servicios: { id: string; precio: number; duracionMin: number }[];
+  }[];
+};
+
+const tablero = (p: Record<string, unknown>) =>
+  rpc<Tablero>("reserva_tablero", { negocioId: ID.negocio, ipHash: IP, barbero: null, ...p });
+
+describe("tablero de horas libres", () => {
+  it("muestra por barbero las horas donde cabe su servicio más corto y cuánto tiempo libre queda", async () => {
+    await como(db, servidor, async () => {
+      await preparar();
+      const dia = await fechaDesdeHoy(2);
+      const t = await tablero({ fecha: dia });
+      expect(t.ok).toBe(true);
+      expect(t.fecha).toBe(dia);
+      expect(t.dias).toHaveLength(21);
+      // El barbero C no tiene horario: no sale.
+      expect(t.barberos.map((b) => b.slug)).toEqual(["barbero-a", "barbero-b"]);
+      const a1 = t.barberos[0]!;
+      // Barba (20 min) es lo más corto: de 9:00 a 11:30 cada 15 minutos.
+      expect(a1.horas[0]).toMatchObject({ hora: "09:00", hastaMin: 180 });
+      expect(a1.horas.at(-1)).toMatchObject({ hora: "11:30", hastaMin: 30 });
+      expect(a1.horas).toHaveLength(11);
+      expect(instante(a1.horas[0]!.inicio)).toBe(instante(a(dia, "09:00")));
+      expect(a1.servicios).toEqual(
+        expect.arrayContaining([
+          { id: ID.corte, precio: 35000, duracionMin: 40 },
+          { id: ID.barba, precio: 20000, duracionMin: 20 },
+        ]),
+      );
+    });
+  });
+
+  it("el tiempo libre se corta en la próxima cita (con margen) y en los bloqueos, igual que las horas por servicio", async () => {
+    await como(db, servidor, async () => {
+      await preparar();
+      const dia = await fechaDesdeHoy(2);
+      expect((await crear({ inicio: a(dia, "10:00") })).ok).toBe(true);
+      // La cita ocupa 10:00–10:45 y deja 5 minutos de margen antes.
+      let t = await tablero({ fecha: dia, barbero: "barbero-a" });
+      expect(t.barberos.map((b) => b.slug)).toEqual(["barbero-a"]);
+      const libres = (x: Tablero) => x.barberos[0]!.horas.map((h) => [h.hora, h.hastaMin]);
+      expect(libres(t)).toEqual([
+        ["09:00", 55], ["09:15", 40], ["09:30", 25], ["10:45", 75], ["11:00", 60], ["11:15", 45], ["11:30", 30],
+      ]);
+      // Coincide con las horas por servicio: el corte (40 min) cabe donde hastaMin ≥ 40.
+      const corte = await horas({ servicios: [ID.corte], barbero: "barbero-a", fecha: dia });
+      expect(corte.horas.map((h) => h.hora)).toEqual(
+        t.barberos[0]!.horas.filter((h) => h.hastaMin >= 40).map((h) => h.hora),
+      );
+
+      await db.query(`insert into public.bloqueos (negocio_id, barbero_id, inicio, fin) values ($1, $2, $3, $4)`, [
+        ID.negocio, ID.barberoA, a(dia, "11:15"), a(dia, "12:00"),
+      ]);
+      t = await tablero({ fecha: dia, barbero: "barbero-a" });
+      expect(libres(t).slice(3)).toEqual([["10:45", 30]]);
+    });
+  });
+
+  it("si el día no tiene horas, dice la próxima; un día fuera de la ventana responde con el primero libre", async () => {
+    await como(db, servidor, async () => {
+      await preparar();
+      const dia = await fechaDesdeHoy(2);
+      await db.query(`insert into public.bloqueos (negocio_id, barbero_id, inicio, fin) values ($1, $2, $3, $4)`, [
+        ID.negocio, ID.barberoB, a(dia, "09:00"), a(dia, "12:00"),
+      ]);
+      const t = await tablero({ fecha: dia });
+      const b = t.barberos.find((x) => x.slug === "barbero-b")!;
+      expect(b.horas).toEqual([]);
+      expect(instante(b.proxima!)).toBe(instante(a(await fechaDesdeHoy(3), "09:00")));
+
+      const lejos = await tablero({ fecha: await fechaDesdeHoy(30) });
+      expect(lejos.fecha).toBe(lejos.dias.find((d) => d.libre)!.fecha);
+    });
+  });
+
+  it("rechaza datos inválidos y barberos que no reciben reservas", async () => {
+    await como(db, servidor, async () => {
+      await preparar();
+      expect(await rpc("reserva_tablero", { negocioId: ID.negocio, ipHash: "x" })).toEqual({ ok: false, error: "datos_invalidos" });
+      expect(await tablero({ barbero: "barbero-c" })).toEqual({ ok: false, error: "barbero_no_disponible" });
+    });
+  });
+});

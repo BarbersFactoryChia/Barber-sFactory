@@ -4,7 +4,7 @@ import { Atkinson_Hyperlegible_Mono, Atkinson_Hyperlegible_Next, Barlow_Condense
 
 export const fuenteDisplay = Barlow_Condensed({
   subsets: ["latin", "latin-ext"],
-  weight: ["600", "700"],
+  weight: ["600", "700", "800"],
   variable: "--fuente-display",
   display: "swap",
 });

@@ -1,0 +1,52 @@
+{
+  "title": "Reserva de Barber's Factory: elige la estructura",
+  "question": "Tres formas de armar la reserva con la marca de siempre (negro, rojo, chevrones). La primera la sacó el sorteo. Escoge una, pide otra mano o déjale una indicación.",
+  "options": [
+    {
+      "id": "pizarra",
+      "kind": "assigned",
+      "label": "La pizarra del local",
+      "kicker": "THE ROLL",
+      "lineage": "las pizarras de precios pintadas en la pared de las barberías",
+      "thesis": "La reserva es la pizarra de precios: tocas la línea del servicio y empieza tu cita.",
+      "palette": ["#111111", "#FFFFFF", "#FF0000", "#2A2A2D"],
+      "materials": ["pizarra negra a pantalla completa", "letra condensada pintada", "franja de chevrones como marco"],
+      "viewport": "Toda la pantalla es la pizarra: cada servicio en letra enorme con puntos hasta el precio, y abajo una barra roja con la próxima hora libre y Reservar.",
+      "risk": "Si la letra se pone tímida, queda como una lista oscura más.",
+      "raised": [
+        { "from": "tablero de estación (descartado)", "raise": "Sin tarjetas: las filas regladas de la pizarra son toda la composición." }
+      ],
+      "html": ".impeccable/mocks/decision/pizarra.html",
+      "htmlFrame": "390x844"
+    },
+    {
+      "id": "tablero",
+      "kind": "dealt",
+      "label": "El tablero de turnos",
+      "lineage": "los tableros de turnos y horas libres",
+      "thesis": "Lo primero que ves es lo que WhatsApp no puede mostrarte: las horas libres de cada barbero, ahora.",
+      "palette": ["#F1F1F2", "#111111", "#FF0000", "#FFFFFF"],
+      "materials": ["filas por barbero", "cifras tabulares grandes", "chevrones como riel de avance"],
+      "viewport": "Cada barbero es una fila con su nombre en grande y sus próximas tres horas; tocar una hora arranca la reserva con ese barbero.",
+      "risk": "Un barbero sin horas hoy deja una fila floja si no muestra su próxima fecha.",
+      "html": ".impeccable/mocks/decision/tablero.html",
+      "htmlFrame": "390x844"
+    },
+    {
+      "id": "orden",
+      "kind": "dealt",
+      "label": "La orden de trabajo",
+      "lineage": "las órdenes de trabajo de un taller",
+      "thesis": "Cada reserva es una orden del taller que se llena sola y se cierra con el sello rojo.",
+      "palette": ["#FFFFFF", "#111111", "#FF0000", "#F1F1F2"],
+      "materials": ["papel de orden con borde perforado", "renglones con precio", "sello de caucho rojo"],
+      "viewport": "Arriba la orden con número y fecha, que se llena con lo que eliges; abajo las opciones del paso actual.",
+      "risk": "Si la orden crece mucho, empuja las opciones hacia abajo en celulares pequeños.",
+      "html": ".impeccable/mocks/decision/orden.html",
+      "htmlFrame": "390x844"
+    }
+  ],
+  "reroll": true,
+  "buildPath": { "value": "code" },
+  "steer": true
+}

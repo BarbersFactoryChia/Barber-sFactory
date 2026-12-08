@@ -2,11 +2,14 @@ import Link from "next/link";
 import { Logo } from "@/components/marca/Logo";
 import { marca } from "@/config/brand";
 
-/** Encabezado de las páginas públicas: logo (vuelve a la reserva) y la dirección. */
-export function Encabezado() {
+/**
+ * Encabezado de las páginas públicas: logo (vuelve a la reserva), la dirección y la franja de
+ * chevrones, que rueda mientras se cargan horas o se guarda la cita.
+ */
+export function Encabezado({ cargando = false }: { cargando?: boolean }) {
   return (
     <header className="bg-blanco">
-      <div className="mx-auto flex max-w-md items-center justify-between gap-3 px-4 py-3">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
         <Link href="/reservar" className="rounded-control">
           <Logo variante="horizontal" alto={30} />
         </Link>
@@ -16,7 +19,7 @@ export function Encabezado() {
           {marca.ciudad.split(",")[0]}
         </p>
       </div>
-      <div className="banda-llanta" aria-hidden="true" />
+      <div className="banda-llanta" data-cargando={cargando} aria-hidden="true" />
     </header>
   );
 }

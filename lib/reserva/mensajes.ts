@@ -4,7 +4,14 @@
  */
 import { marca } from "@/config/brand";
 import { formatearPesos } from "@/lib/dinero";
-import { diaSemanaDeFecha, fechaNegocio, formatearFechaLarga, formatearHora, instanteBogota } from "@/lib/tiempo";
+import {
+  diaSemanaDeFecha,
+  fechaNegocio,
+  formatearFechaCorta,
+  formatearFechaLarga,
+  formatearHora,
+  instanteBogota,
+} from "@/lib/tiempo";
 import type { CampoFormulario, FalloReserva, Rango, ResumenCita } from "./tipos";
 
 export function mensajeError(f: FalloReserva): string {
@@ -75,6 +82,15 @@ export function textoMinutos(minutos: Rango | number): string {
 export function textoCuando(inicio: string): string {
   const d = new Date(inicio);
   return `${formatearFechaLarga(d)} · ${formatearHora(d)}`;
+}
+
+/** "Hoy · 3:30 p. m.", "Mañana · 9:00 a. m." o "mar 9 dic · 3:30 p. m." para la barra de abajo. */
+export function textoCuandoCorto(inicio: string, hoy: string): string {
+  const d = new Date(inicio);
+  const fecha = fechaNegocio(d);
+  const { nombre } = etiquetaDia(fecha, hoy);
+  const dia = nombre === "Hoy" || nombre === "Mañana" ? nombre : formatearFechaCorta(d);
+  return `${dia} · ${formatearHora(d)}`;
 }
 
 /** Etiqueta de un día en la tira de días: "Hoy", "Mañana" o el día de la semana, y el número. */

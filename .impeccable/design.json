@@ -1,0 +1,403 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T00:50:40.574Z",
+  "title": "Design System: Barber's Factory",
+  "extensions": {
+    "colorMeta": {
+      "llanta": {
+        "role": "primary",
+        "displayName": "Negro Llanta",
+        "canonical": "#111111",
+        "tonalRamp": [
+          "#111111",
+          "#1d1d1e",
+          "#2a2a2d",
+          "#46464a",
+          "#6d6e72",
+          "#98999c",
+          "#c7c8ca",
+          "#ededee"
+        ]
+      },
+      "rojo": {
+        "role": "primary",
+        "displayName": "Rojo Disco",
+        "canonical": "#FF0000",
+        "tonalRamp": [
+          "#4a0000",
+          "#7a0000",
+          "#a80000",
+          "#d40000",
+          "#ff0000",
+          "#ff5a4f",
+          "#ffa59c",
+          "#ffe5e1"
+        ]
+      },
+      "rojo-taller": {
+        "role": "secondary",
+        "displayName": "Rojo Taller",
+        "canonical": "#C80000",
+        "tonalRamp": [
+          "#3d0000",
+          "#640000",
+          "#8f0000",
+          "#c80000",
+          "#e5392b",
+          "#f47a6c",
+          "#fbb8ae",
+          "#fee9e5"
+        ]
+      },
+      "asfalto": {
+        "role": "neutral",
+        "displayName": "Asfalto",
+        "canonical": "#2A2A2D",
+        "tonalRamp": [
+          "#111112",
+          "#1d1d1f",
+          "#2a2a2d",
+          "#414145",
+          "#5c5c61",
+          "#88888d",
+          "#b9b9bd",
+          "#e9e9eb"
+        ]
+      },
+      "navaja": {
+        "role": "neutral",
+        "displayName": "Gris Navaja",
+        "canonical": "#6D6E72",
+        "tonalRamp": [
+          "#1f2022",
+          "#36373a",
+          "#4f5054",
+          "#6d6e72",
+          "#8b8c90",
+          "#aaabae",
+          "#cbcbcd",
+          "#ececed"
+        ]
+      },
+      "aro": {
+        "role": "neutral",
+        "displayName": "Gris Aro",
+        "canonical": "#BABBBD",
+        "tonalRamp": [
+          "#2b2b2c",
+          "#46474a",
+          "#646567",
+          "#838486",
+          "#a2a3a5",
+          "#babbbd",
+          "#d6d7d8",
+          "#f1f1f2"
+        ]
+      },
+      "concreto": {
+        "role": "neutral",
+        "displayName": "Concreto",
+        "canonical": "#F1F1F2",
+        "tonalRamp": [
+          "#2a2a2b",
+          "#474748",
+          "#69696b",
+          "#8e8e90",
+          "#b4b4b6",
+          "#d6d6d8",
+          "#e8e8e9",
+          "#f1f1f2"
+        ]
+      },
+      "blanco": {
+        "role": "neutral",
+        "displayName": "Blanco",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#262626",
+          "#474747",
+          "#6b6b6b",
+          "#919191",
+          "#b8b8b8",
+          "#dedede",
+          "#f2f2f2",
+          "#ffffff"
+        ]
+      },
+      "aviso-fondo": {
+        "role": "neutral",
+        "displayName": "Aviso (fondo)",
+        "canonical": "#FFF3D6",
+        "tonalRamp": [
+          "#3a2a00",
+          "#5e4400",
+          "#8a5300",
+          "#b37a12",
+          "#d9a440",
+          "#f0cc7e",
+          "#fae2ab",
+          "#fff3d6"
+        ]
+      },
+      "aviso-texto": {
+        "role": "neutral",
+        "displayName": "Aviso (texto)",
+        "canonical": "#8A5300",
+        "tonalRamp": [
+          "#2b1900",
+          "#4a2d00",
+          "#6b4000",
+          "#8a5300",
+          "#b07222",
+          "#d19a55",
+          "#ebc796",
+          "#fbeedb"
+        ]
+      },
+      "correcto": {
+        "role": "neutral",
+        "displayName": "Correcto",
+        "canonical": "#1F7A4D",
+        "tonalRamp": [
+          "#062417",
+          "#0d3d27",
+          "#155a39",
+          "#1f7a4d",
+          "#3f9a6b",
+          "#6fbb92",
+          "#a9d9bd",
+          "#e2f3e9"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Solo «HORAS LIBRES», el título del tablero: 64 px en celular, 96 px en ancho."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Títulos de paso, en mayúsculas con text-balance."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Nombre del barbero en su fila (34/40 px); la misma voz nombra servicios (30 px) y botones principales (24 px)."
+      },
+      "title-ancha": {
+        "displayName": "Title (ancha)",
+        "purpose": "El mismo nombre de barbero desde 768 px, donde la columna del nombre lo admite."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texto de interfaz; 18 px en campos."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Nombres de día, franjas del día y detalle de fila."
+      },
+      "cifras": {
+        "displayName": "Cifras",
+        "purpose": "Solo horas, dinero, fechas y teléfonos, con cifras tabulares."
+      }
+    },
+    "shadows": [
+      {
+        "name": "foco",
+        "value": "outline: 3px solid #111111; outline-offset: 2px; box-shadow: 0 0 0 2px #FFFFFF",
+        "purpose": "Foco de teclado de dos tonos; sobre fondos oscuros se invierte. No es elevación: el sistema es plano."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-salida",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Salida exponencial del enfoque de las cifras."
+      },
+      {
+        "name": "ease-taller",
+        "value": "cubic-bezier(0.2, 0.7, 0.2, 1)",
+        "purpose": "Curva de taller definida en los tokens."
+      },
+      {
+        "name": "enfocar",
+        "value": "650ms ease-salida, desde blur(5px), opacity 0.25 y translateY(0.45em); retraso escalonado por fila (90 ms) y columna (25–45 ms), tope 700–900 ms",
+        "purpose": "El único movimiento propio: las cifras de una hora pasan de desenfocadas a nítidas. Solo con prefers-reduced-motion: no-preference."
+      },
+      {
+        "name": "rodar",
+        "value": "600ms linear infinite, background-position-x 16px",
+        "purpose": "La franja de chevrones rueda mientras se cargan horas o se guarda. Se detiene con movimiento reducido."
+      },
+      {
+        "name": "transicion-color",
+        "value": "150ms",
+        "purpose": "Cambios de color de pastillas y botones."
+      },
+      {
+        "name": "atenuar-carga",
+        "value": "200ms, opacidad 0.5",
+        "purpose": "El tablero se atenúa mientras carga un día."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "angosto",
+        "value": "359px"
+      },
+      {
+        "name": "celular",
+        "value": "390px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Pastilla negra con la voz de Barlow; avanza el flujo desde la barra inferior.",
+      "html": "<button class=\"ds-btn-principal\">Elegir servicio <svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 5l7 7-7 7\"/></svg></button>",
+      "css": ".ds-btn-principal { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; width: 320px; padding: 12px 24px; border: 0; border-radius: 9999px; background: var(--color-llanta); color: var(--color-blanco); font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: 24px; line-height: 1; cursor: pointer; transition: background-color 150ms; } .ds-btn-principal:hover { background: var(--color-asfalto); } .ds-btn-principal:focus-visible { outline: 3px solid #111111; outline-offset: 2px; box-shadow: 0 0 0 2px #FFFFFF; } .ds-btn-principal:disabled { background: var(--color-concreto); color: var(--color-navaja); cursor: not-allowed; }"
+    },
+    {
+      "name": "Botón secundario",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Pastilla blanca con contorno negro de 2 px; acciones de guardar y escribir.",
+      "html": "<button class=\"ds-btn-secundario\">Agregar a mi calendario</button>",
+      "css": ".ds-btn-secundario { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; width: 320px; padding: 12px 24px; border: 0; border-radius: 9999px; background: var(--color-blanco); color: var(--color-llanta); box-shadow: inset 0 0 0 2px var(--color-llanta); font-family: var(--font-ui); font-size: 16px; font-weight: 700; cursor: pointer; transition: background-color 150ms; } .ds-btn-secundario:hover { background: var(--color-concreto); } .ds-btn-secundario:focus-visible { outline: 3px solid #111111; outline-offset: 2px; }"
+    },
+    {
+      "name": "Botón destructivo",
+      "kind": "button",
+      "refersTo": "button-destructive",
+      "description": "Solo para confirmar una cancelación, dentro del recuadro de marco rojo-taller.",
+      "html": "<button class=\"ds-btn-destructivo\">Sí, cancelar</button>",
+      "css": ".ds-btn-destructivo { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; width: 320px; padding: 12px 24px; border: 0; border-radius: 9999px; background: var(--color-rojo-taller); color: var(--color-blanco); font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: 24px; line-height: 1; cursor: pointer; transition: background-color 150ms; } .ds-btn-destructivo:hover { background: var(--color-llanta); } .ds-btn-destructivo:focus-visible { outline: 3px solid #111111; outline-offset: 2px; box-shadow: 0 0 0 2px #FFFFFF; }"
+    },
+    {
+      "name": "Pastillas de hora",
+      "kind": "chip",
+      "refersTo": "pill-hour",
+      "description": "Horas libres: blancas con contorno gris aro; la elegida se llena de negro; «+N más» lleva contorno negro.",
+      "html": "<div class=\"ds-horas\"><button class=\"ds-hora\"><span class=\"ds-cifra\">9:00</span><span class=\"ds-suf\">am</span></button><button class=\"ds-hora\" aria-pressed=\"true\"><span class=\"ds-cifra\">10:30</span><span class=\"ds-suf\">am</span></button><button class=\"ds-hora\"><span class=\"ds-cifra\">10:45</span><span class=\"ds-suf\">am</span></button><button class=\"ds-hora ds-mas\"><span class=\"ds-cifra\">+32</span><span class=\"ds-suf\">más</span></button></div>",
+      "css": ".ds-horas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 360px; } .ds-hora { display: flex; align-items: baseline; justify-content: center; gap: 2px; min-height: 48px; padding: 0 4px; border: 0; border-radius: 9999px; background: var(--color-blanco); color: var(--color-llanta); box-shadow: inset 0 0 0 1.5px var(--color-aro); cursor: pointer; transition: box-shadow 150ms, background-color 150ms; align-content: center; flex-wrap: wrap; } .ds-hora:hover { box-shadow: inset 0 0 0 1.5px var(--color-llanta); } .ds-hora:focus-visible { outline: 3px solid #111111; outline-offset: 2px; box-shadow: 0 0 0 2px #FFFFFF; } .ds-hora[aria-pressed=\"true\"] { background: var(--color-llanta); color: var(--color-blanco); box-shadow: none; } .ds-hora[aria-pressed=\"true\"] .ds-suf { color: var(--color-aro); } .ds-mas { box-shadow: inset 0 0 0 1.5px var(--color-llanta); } .ds-mas:hover { background: var(--color-concreto); } .ds-cifra { font-family: var(--font-cifras); font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 700; letter-spacing: -0.025em; } .ds-suf { font-family: var(--font-ui); font-size: 11px; font-weight: 700; color: var(--color-navaja); }"
+    },
+    {
+      "name": "Tira de días",
+      "kind": "chip",
+      "refersTo": "pill-day",
+      "description": "Días en pastillas de 56 × 64; el elegido en negro, sin horas tachado.",
+      "html": "<div class=\"ds-dias\"><button class=\"ds-dia\" disabled><span>Hoy</span><b>7</b></button><button class=\"ds-dia\" aria-pressed=\"true\"><span>Mañana</span><b>8</b></button><button class=\"ds-dia\"><span>mié</span><b>9</b></button><button class=\"ds-dia\"><span>jue</span><b>10</b></button></div>",
+      "css": ".ds-dias { display: flex; gap: 8px; } .ds-dia { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 56px; height: 64px; border: 0; border-radius: 9999px; background: var(--color-blanco); color: var(--color-llanta); box-shadow: inset 0 0 0 1.5px var(--color-aro); cursor: pointer; transition: box-shadow 150ms; } .ds-dia span { font-family: var(--font-ui); font-size: 12px; font-weight: 700; } .ds-dia b { font-family: var(--font-cifras); font-variant-numeric: tabular-nums; font-size: 20px; line-height: 1; } .ds-dia:hover { box-shadow: inset 0 0 0 1.5px var(--color-llanta); } .ds-dia:focus-visible { outline: 3px solid #111111; outline-offset: 2px; box-shadow: 0 0 0 2px #FFFFFF; } .ds-dia[aria-pressed=\"true\"] { background: var(--color-llanta); color: var(--color-blanco); box-shadow: none; } .ds-dia:disabled { background: transparent; box-shadow: none; color: var(--color-navaja); text-decoration: line-through; cursor: not-allowed; }"
+    },
+    {
+      "name": "Campo",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Campo siempre vacío con etiqueta corta; el error pasa el contorno a rojo-taller.",
+      "html": "<div class=\"ds-campo\"><label for=\"ds-n\">Nombre</label><input id=\"ds-n\"></div><div class=\"ds-campo\"><label for=\"ds-c\">Celular</label><input id=\"ds-c\" class=\"ds-mono\" aria-invalid=\"true\"><p>Escribe un celular de 10 dígitos.</p></div>",
+      "css": ".ds-campo { width: 340px; margin-bottom: 24px; font-family: var(--font-ui); } .ds-campo label { display: block; font-weight: 700; color: var(--color-llanta); } .ds-campo input { display: block; width: 100%; margin-top: 6px; padding: 12px 16px; border: 0; border-radius: 10px; background: var(--color-blanco); color: var(--color-llanta); font: inherit; font-size: 18px; box-shadow: inset 0 0 0 1px var(--color-aro); caret-color: var(--color-rojo-taller); } .ds-campo input.ds-mono { font-family: var(--font-cifras); font-variant-numeric: tabular-nums; } .ds-campo input:focus-visible { outline: 3px solid #111111; outline-offset: 2px; box-shadow: 0 0 0 2px #FFFFFF; } .ds-campo input[aria-invalid=\"true\"] { box-shadow: inset 0 0 0 2px var(--color-rojo-taller); } .ds-campo p { margin: 4px 0 0; font-size: 14px; color: var(--color-rojo-taller); }"
+    },
+    {
+      "name": "Encabezado con franja",
+      "kind": "nav",
+      "refersTo": "",
+      "description": "Encabezado blanco con logo y dirección sobre la franja de chevrones, que rueda mientras carga.",
+      "html": "<header class=\"ds-enc\"><div class=\"ds-enc-fila\"><strong>BARBER'S FACTORY</strong><p>Cra. 9 #19A-17<br>Chía</p></div><div class=\"ds-franja\"></div></header>",
+      "css": ".ds-enc { background: var(--color-blanco); width: 420px; } .ds-enc-fila { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; } .ds-enc-fila strong { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: 24px; color: var(--color-llanta); } .ds-enc-fila p { margin: 0; text-align: right; font-family: var(--font-ui); font-size: 12px; line-height: 1.25; color: var(--color-navaja); } .ds-franja { background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='12' viewBox='0 0 16 12'%3E%3Cpath d='M1 0h7l5 6-5 6H1l5-6z' fill='%23111111'/%3E%3C/svg%3E\"); background-repeat: repeat-x; background-size: 16px 12px; height: 12px; } @media (prefers-reduced-motion: no-preference) { .ds-franja:hover { animation: ds-rodar 600ms linear infinite; } } @keyframes ds-rodar { to { background-position-x: 16px; } }"
+    },
+    {
+      "name": "Barra de pasos (mango de la navaja)",
+      "kind": "nav",
+      "refersTo": "",
+      "description": "Pasos hechos en negro, el actual en rojo, pendientes en gris aro, con la punta del mango.",
+      "html": "<ol class=\"ds-mango\"><li class=\"ds-hecho\"></li><li class=\"ds-actual\"></li><li></li><li></li><li class=\"ds-punta\"><svg viewBox=\"0 0 64 14\" preserveAspectRatio=\"none\"><path d=\"M0 1 L64 6 L0 13 Z\"/></svg></li></ol>",
+      "css": ".ds-mango { display: flex; gap: 5px; width: 360px; margin: 0; padding: 0; list-style: none; } .ds-mango li { flex: 1; height: 14px; border-radius: 2px; background: var(--color-aro); } .ds-mango li.ds-hecho { background: var(--color-llanta); } .ds-mango li.ds-actual { background: var(--color-rojo); } .ds-mango li.ds-punta { flex: 0 0 48px; background: none; } .ds-punta svg { display: block; width: 100%; height: 14px; fill: var(--color-aro); }"
+    },
+    {
+      "name": "Fila del tablero",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "La pieza firma: regla negra de 2 px, disco de iniciales con aro, nombre a escala de letrero y sus horas.",
+      "html": "<div class=\"ds-fila\"><div class=\"ds-quien\"><span class=\"ds-disco\">BA</span><div><h2>Barbero A</h2><p>Barba · Corte · Cejas</p></div></div><div class=\"ds-horas2\"><span class=\"ds-h\">9:00</span><span class=\"ds-h ds-sel\">10:30</span><span class=\"ds-h\">10:45</span><span class=\"ds-h ds-m\">+32</span></div></div>",
+      "css": ".ds-fila { width: 380px; border-top: 2px solid var(--color-llanta); border-bottom: 2px solid var(--color-llanta); padding: 16px 0; background: var(--color-concreto); } .ds-quien { display: flex; align-items: center; gap: 12px; } .ds-disco { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 9999px; background: var(--color-llanta); color: var(--color-blanco); font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: 20px; outline: 2px solid var(--color-aro); outline-offset: 2px; } .ds-quien h2 { margin: 0; font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: 34px; line-height: 0.9; color: var(--color-llanta); } .ds-quien p { margin: 2px 0 0; font-family: var(--font-ui); font-size: 12px; color: var(--color-navaja); } .ds-horas2 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; } .ds-h { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 9999px; background: var(--color-blanco); box-shadow: inset 0 0 0 1.5px var(--color-aro); font-family: var(--font-cifras); font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 700; } .ds-h.ds-sel { background: var(--color-llanta); color: var(--color-blanco); box-shadow: none; } .ds-h.ds-m { box-shadow: inset 0 0 0 1.5px var(--color-llanta); }"
+    },
+    {
+      "name": "Ficha de la cita",
+      "kind": "card",
+      "refersTo": "ticket",
+      "description": "Banda negra con la hora grande, franja de chevrones como corte y el detalle debajo.",
+      "html": "<div class=\"ds-ficha\"><div class=\"ds-banda\"><p class=\"ds-dia2\">Martes 8 de diciembre</p><p class=\"ds-hg\"><span>10:30</span><small>a. m.</small></p><p class=\"ds-barb\">Barbero A</p></div><div class=\"ds-franja2\"></div><dl><div><dt>Servicio</dt><dd>Corte</dd></div><div><dt>Total</dt><dd class=\"ds-num\">$ 25.000</dd></div></dl></div>",
+      "css": ".ds-ficha { width: 360px; overflow: hidden; border-radius: 14px; background: var(--color-blanco); box-shadow: 0 0 0 1px var(--color-aro); font-family: var(--font-ui); } .ds-banda { background: var(--color-llanta); color: var(--color-blanco); padding: 16px 20px 20px; } .ds-banda p { margin: 0; } .ds-dia2 { font-size: 14px; color: var(--color-aro); } .ds-hg { display: flex; align-items: baseline; gap: 6px; margin-top: 4px !important; font-size: 48px; line-height: 1; font-weight: 700; } .ds-hg span { font-family: var(--font-cifras); font-variant-numeric: tabular-nums; } .ds-hg small { font-size: 0.42em; } .ds-barb { margin-top: 16px !important; font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: 30px; line-height: 1; } .ds-franja2 { background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='12' viewBox='0 0 16 12'%3E%3Cpath d='M1 0h7l5 6-5 6H1l5-6z' fill='%23111111'/%3E%3C/svg%3E\"); background-repeat: repeat-x; background-size: 16px 12px; height: 12px; } .ds-ficha dl { margin: 0; padding: 0 20px; } .ds-ficha dl div { display: flex; justify-content: space-between; padding: 12px 0; border-top: 1px solid var(--color-concreto); } .ds-ficha dl div:first-child { border-top: 0; } .ds-ficha dt { font-size: 14px; color: var(--color-navaja); } .ds-ficha dd { margin: 0; } .ds-num { font-family: var(--font-cifras); font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 700; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "El tablero de turnos",
+    "overview": "La reserva pública es un tablero de taller pegado a la pared: suelo de concreto claro, filas regladas con línea negra de 2 px, un nombre de barbero por fila a escala de letrero y sus horas libres en pastillas que se tocan. No hay tarjetas apiladas ni asistente de cajas blancas; la información se ordena por reglas horizontales y por tamaño de letra, no por contenedores. El mundo sale del logo: el negro de la llanta, el rojo puro del disco, el gris de los aros y la franja de chevrones que funciona como firma y como indicador de carga.\n\nLa densidad es de mostrador: todo se toca con el pulgar (área mínima de 48 px), las cifras se alinean en columnas tabulares y cada pantalla dice una sola cosa en grande. El tono es directo y de oficio, sin adornos: lo elegido se llena de negro, lo libre se dice en rojo, y lo demás es gris navaja.\n\nEl sistema documentado aquí cubre la reserva pública (/reservar, /reservar/[barbero], /cita/[token]). El panel de barberos (app/panel) todavía no está rediseñado: queda pendiente y no forma parte de este mundo hasta que se rehaga con él.",
+    "keyCharacteristics": [
+      "Filas regladas en negro (2 px) en lugar de tarjetas.",
+      "Barlow Condensed 800 en mayúsculas a escala de letrero para nombres, títulos y botones.",
+      "Cifras en Atkinson Hyperlegible Mono tabular, solo para horas, dinero, fechas y teléfonos.",
+      "Todo lo que se toca es pastilla (radio completo), con 48 px mínimos.",
+      "Negro llanta para lo elegido; rojo puro solo para «libres», el ahora y el avance.",
+      "La franja de chevrones como firma: separa el encabezado, corta la ficha de la cita y rueda mientras carga."
+    ],
+    "rules": [
+      {
+        "name": "La regla del rojo con permiso",
+        "body": "El rojo puro (#FF0000) solo marca tres cosas: lo libre, el ahora y el avance. Errores y acciones destructivas usan rojo-taller (#C80000). Si un rojo no está diciendo «libre», «ahora» o «aquí vas», está mal puesto.",
+        "section": "colors"
+      },
+      {
+        "name": "La regla de lo elegido en negro",
+        "body": "Seleccionar algo lo llena de negro llanta con texto blanco: pastilla de hora, día, servicio marcado. No hay otro color de selección.",
+        "section": "colors"
+      },
+      {
+        "name": "La regla de la mono con oficio",
+        "body": "La monoespaciada solo lleva horas, dinero, fechas y teléfonos (y el enlace de la cita, que se copia). Nunca títulos, etiquetas ni texto corrido.",
+        "section": "typography"
+      },
+      {
+        "name": "La regla de la hora grande",
+        "body": "Una hora destacada se escribe con las cifras grandes y «a. m./p. m.» a 0,42 del tamaño, sin partirse en dos líneas.",
+        "section": "typography"
+      },
+      {
+        "name": "La regla sin antetítulo",
+        "body": "Ningún título lleva una línea pequeña encima (kicker, eyebrow, «paso 2 de 4»). El avance lo dice la barra de pasos; el título habla solo.",
+        "section": "typography"
+      },
+      {
+        "name": "La regla de la regla, no la caja",
+        "body": "Lo que en otro sitio sería una tarjeta aquí es una fila entre dos reglas de 2 px. La única pieza con contorno de tarjeta es la ficha de la cita, porque es un objeto que el cliente se lleva.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do separar contenido con reglas negras de 2 px antes que con cajas.",
+      "Do hacer pastilla todo lo que se toca, con 48 px mínimos de alto y ancho.",
+      "Do llenar de negro llanta lo elegido y dejar en blanco con contorno gris aro lo disponible.",
+      "Do escribir horas, dinero, fechas y teléfonos en Atkinson Hyperlegible Mono con cifras tabulares.",
+      "Do mostrar el dinero siempre en pesos enteros, sin decimales.",
+      "Do dejar los campos vacíos, con una etiqueta corta encima y mensajes solo para errores o advertencias reales.",
+      "Do usar la franja de chevrones como indicador de carga en vez de un spinner.",
+      "Do apagar el enfoque de las cifras y la franja que rueda con prefers-reduced-motion."
+    ],
+    "donts": [
+      "Don't usar el rojo puro (#FF0000) fuera de «libres», el ahora y el avance; errores y acciones destructivas van en rojo-taller (#C80000).",
+      "Don't poner placeholders, valores de ejemplo ni párrafos de ayuda en los formularios.",
+      "Don't usar la monoespaciada para títulos, etiquetas o texto corrido.",
+      "Don't poner un antetítulo (kicker o eyebrow) encima de los títulos.",
+      "Don't añadir sombras de elevación; el sistema es plano.",
+      "Don't agregar otros movimientos decorativos además del enfoque de las cifras y la franja que rueda.",
+      "Don't mostrar centavos ni decimales en precios.",
+      "Don't aplicar este sistema al panel de barberos como si ya estuviera rediseñado; queda pendiente."
+    ]
+  }
+}

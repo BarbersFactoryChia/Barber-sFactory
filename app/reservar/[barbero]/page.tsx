@@ -3,10 +3,12 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Encabezado } from "@/components/reserva/Encabezado";
 import { FlujoReserva } from "@/components/reserva/FlujoReserva";
+import { Pie } from "@/components/reserva/Pie";
 import { ReservaNoDisponible } from "@/components/reserva/ReservaNoDisponible";
 import { marca } from "@/config/brand";
 import { metadatosParaCompartir } from "@/lib/metadatos";
-import { catalogo } from "@/lib/reserva/servidor";
+import { esquemaTablero } from "@/lib/reserva/entradas";
+import { catalogo, tableroHoras } from "@/lib/reserva/servidor";
 
 type Props = { params: Promise<{ barbero: string }> };
 
@@ -27,7 +29,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ReservarConBarbero({ params }: Props) {
   await connection();
   const { barbero } = await params;
-  const c = await catalogo();
+  const entrada = esquemaTablero.safeParse({ barbero });
+  if (!entrada.success) notFound();
+  const [c, tablero] = await Promise.all([catalogo(), tableroHoras(entrada.data)]);
   if (!c.ok || c.servicios.length === 0) {
     return (
       <>
@@ -35,16 +39,10 @@ export default async function ReservarConBarbero({ params }: Props) {
         <main>
           <ReservaNoDisponible />
         </main>
+        <Pie />
       </>
     );
   }
   if (!c.barberos.some((b) => b.slug === barbero)) notFound();
-  return (
-    <>
-      <Encabezado />
-      <main>
-        <FlujoReserva catalogo={c} barberoFijo={barbero} />
-      </main>
-    </>
-  );
+  return <FlujoReserva catalogo={c} barberoFijo={barbero} tableroInicial={tablero} />;
 }

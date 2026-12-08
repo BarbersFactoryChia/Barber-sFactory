@@ -10,6 +10,8 @@ import type { HoraLibre, RespuestaCancelar, RespuestaCita, ResumenCita } from "@
 import { fechaNegocio, formatearHora } from "@/lib/tiempo";
 import { AccionesCita } from "./AccionesCita";
 import { EscribirleAlBarbero } from "./EscribirleAlBarbero";
+import { alerta, aviso as claseAviso, botonPrincipal, botonSecundario, tituloPaso } from "./estilos";
+import { IconoAtras } from "./Iconos";
 import { SelectorHora } from "./SelectorHora";
 import { TarjetaCita } from "./Tarjeta";
 import { useHorasLibres } from "./useHorasLibres";
@@ -23,10 +25,6 @@ const ESTADOS: Record<ResumenCita["estado"], string> = {
   no_llego: "No llegó",
   cancelada: "Cancelada",
 };
-
-const botonPrincipal =
-  "toque w-full rounded-control bg-llanta px-5 py-3 text-lg font-bold text-blanco disabled:bg-concreto disabled:text-navaja disabled:ring-1 disabled:ring-aro";
-const botonSecundario = "toque w-full rounded-control bg-blanco px-5 py-3 font-bold ring-1 ring-llanta hover:bg-concreto";
 
 type Props = { token: string; citaInicial: ResumenCita; recienMovida: boolean };
 
@@ -112,22 +110,23 @@ export function GestionCita({ token, citaInicial, recienMovida }: Props) {
   if (modo === "mover") {
     return (
       <div className="space-y-5">
-        <button type="button" onClick={() => setModo("ver")} className="toque -ml-2 px-2 font-bold underline underline-offset-4">
-          ← Atrás
+        <button type="button" onClick={() => setModo("ver")} className="toque -ml-2 inline-flex items-center gap-1 px-2 font-bold">
+          <IconoAtras />
+          Atrás
         </button>
-        <h1 className="font-display text-4xl font-bold uppercase leading-none">Cambiar la hora</h1>
+        <h1 className={tituloPaso}>Cambiar la hora</h1>
         <p className="text-navaja first-letter:uppercase">
           Ahora: {textoCuando(cita.inicio)} con {cita.barbero.nombre}
         </p>
 
-        <fieldset className="grid grid-cols-2 gap-2">
+        <fieldset className="flex flex-wrap gap-2">
           <legend className="sr-only">Barbero</legend>
           {[true, false].map((mismo) => (
             <label
               key={String(mismo)}
               className={
-                "flex cursor-pointer items-center gap-2 rounded-control bg-blanco px-3 py-3 text-sm " +
-                (conMismoBarbero === mismo ? "font-bold ring-2 ring-llanta" : "ring-1 ring-aro")
+                "toque inline-flex cursor-pointer items-center rounded-full px-4 text-sm font-bold transition-colors duration-150 [&:has(:focus-visible)]:outline-3 [&:has(:focus-visible)]:outline-offset-2 [&:has(:focus-visible)]:outline-llanta " +
+                (conMismoBarbero === mismo ? "bg-llanta text-blanco" : "bg-blanco ring-[1.5px] ring-aro ring-inset hover:ring-llanta")
               }
             >
               <input
@@ -135,7 +134,7 @@ export function GestionCita({ token, citaInicial, recienMovida }: Props) {
                 name="barbero"
                 checked={conMismoBarbero === mismo}
                 onChange={() => cambiarBarbero(mismo)}
-                className="size-5 shrink-0 accent-llanta"
+                className="sr-only"
               />
               {mismo ? `Con ${cita.barbero.nombre}` : "Con el primero libre"}
             </label>
@@ -143,17 +142,17 @@ export function GestionCita({ token, citaInicial, recienMovida }: Props) {
         </fieldset>
 
         {aviso && (
-          <p role="alert" className="rounded-control bg-aviso-fondo px-4 py-3 text-aviso-texto">
+          <p role="alert" className={claseAviso}>
             {aviso}
           </p>
         )}
         {fallo && (
-          <p role="alert" className="rounded-control bg-blanco px-4 py-3 text-rojo-taller ring-1 ring-rojo-taller">
+          <p role="alert" className={alerta}>
             {fallo}
           </p>
         )}
         {horas.fallo ? (
-          <p role="alert" className="rounded-control bg-blanco px-4 py-3 text-rojo-taller ring-1 ring-rojo-taller">
+          <p role="alert" className={alerta}>
             {mensajeError(horas.fallo)}
           </p>
         ) : (
@@ -195,7 +194,7 @@ export function GestionCita({ token, citaInicial, recienMovida }: Props) {
   return (
     <div className="space-y-5">
       <div className="flex items-baseline justify-between gap-3">
-        <h1 className="font-display text-4xl font-bold uppercase leading-none">Tu cita</h1>
+        <h1 className={tituloPaso}>Tu cita</h1>
         <span
           className={
             "rounded-full px-3 py-1 text-sm font-bold " +
@@ -207,12 +206,12 @@ export function GestionCita({ token, citaInicial, recienMovida }: Props) {
       </div>
 
       {recienMovida && activa && (
-        <p role="status" className="rounded-control bg-aviso-fondo px-4 py-3 text-aviso-texto">
+        <p role="status" className={claseAviso}>
           Cambiamos tu cita. El enlace anterior ya no sirve: guarda este.
         </p>
       )}
       {fallo && (
-        <p role="alert" className="rounded-control bg-blanco px-4 py-3 text-rojo-taller ring-1 ring-rojo-taller">
+        <p role="alert" className={alerta}>
           {fallo}
         </p>
       )}
@@ -240,7 +239,7 @@ export function GestionCita({ token, citaInicial, recienMovida }: Props) {
             type="button"
             disabled={trabajando}
             onClick={confirmarCancelacion}
-            className="toque w-full rounded-control bg-rojo-taller px-5 py-3 text-lg font-bold text-blanco disabled:opacity-60"
+            className="toque inline-flex w-full items-center justify-center rounded-full bg-rojo-taller px-6 py-3 font-display text-2xl leading-none font-extrabold text-blanco uppercase transition-colors duration-150 hover:bg-llanta disabled:cursor-wait disabled:opacity-60"
           >
             {trabajando ? "Cancelando…" : "Sí, cancelar"}
           </button>
@@ -251,7 +250,7 @@ export function GestionCita({ token, citaInicial, recienMovida }: Props) {
       )}
 
       {activa && !cita.puedeCambiar && (
-        <p className="rounded-control bg-aviso-fondo px-4 py-3 text-aviso-texto">
+        <p className={claseAviso}>
           Ya no se puede cambiar en línea porque falta poco para la cita.
           {whatsapp && (
             <>
@@ -274,7 +273,7 @@ export function GestionCita({ token, citaInicial, recienMovida }: Props) {
       {activa && cita.puedeCambiar && <EscribirleAlBarbero cita={cita} />}
 
       {!activa && (
-        <Link href="/reservar" className={"flex items-center justify-center " + botonPrincipal}>
+        <Link href="/reservar" className={botonPrincipal}>
           Reservar otra cita
         </Link>
       )}

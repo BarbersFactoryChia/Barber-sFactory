@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "components/panel/VistaAgenda.tsx"
+        ],
+        "createdAt": "2026-12-07T20:25:16.306Z",
+        "reason": "Claude: la barra izquierda de los bloques de cita codifica el estado (reservada, en curso, cobrada, no llegó), convención de las vistas de agenda; no es decoración"
+      }
+    ]
+  }
+}

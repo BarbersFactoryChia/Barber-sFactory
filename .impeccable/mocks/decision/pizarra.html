@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Atkinson+Hyperlegible+Next:wght@400;700&family=Atkinson+Hyperlegible+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 390px; height: 844px; overflow: hidden; }
+  body {
+    background: radial-gradient(120% 70% at 30% 20%, #232326 0%, #141415 55%, #0b0b0c 100%);
+    color: #fff; font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+    position: relative;
+  }
+  header { display: flex; align-items: center; gap: 10px; padding: 14px 18px 10px; }
+  .disco { width: 34px; height: 34px; border-radius: 50%; background: #FF0000; box-shadow: 0 0 0 4px #111, 0 0 0 6px #BABBBD; }
+  .marca { font-family: "Barlow Condensed"; font-weight: 800; font-size: 20px; letter-spacing: .02em; }
+  .dir { margin-left: auto; text-align: right; font-size: 11px; color: #BABBBD; line-height: 1.25; }
+  .chevrones {
+    height: 14px; margin: 0 0 18px;
+    background: repeating-linear-gradient(135deg, transparent 0 5px, #F1F1F2 5px 8px, transparent 8px 10px),
+                repeating-linear-gradient(45deg, transparent 0 5px, #F1F1F2 5px 8px, transparent 8px 10px);
+    background-size: 14px 7px; background-repeat: repeat-x; background-position: 0 0, 0 7px;
+    opacity: .9;
+  }
+  .rotulo { padding: 0 18px; display: flex; justify-content: space-between; align-items: baseline; }
+  .rotulo b { font-family: "Barlow Condensed"; font-weight: 600; font-size: 15px; letter-spacing: .18em; color: #FF0000; }
+  .rotulo span { font-family: "Atkinson Hyperlegible Mono"; font-size: 12px; color: #BABBBD; }
+  ul { list-style: none; padding: 6px 18px 0; }
+  li { border-bottom: 1px solid rgba(255,255,255,.14); padding: 12px 0 10px; }
+  .linea { display: flex; align-items: baseline; gap: 8px; }
+  .nombre { font-family: "Barlow Condensed"; font-weight: 800; font-size: 46px; line-height: .9; text-transform: uppercase; letter-spacing: -.005em; }
+  .puntos { flex: 1; border-bottom: 3px dotted rgba(255,255,255,.35); transform: translateY(-8px); }
+  .precio { font-family: "Atkinson Hyperlegible Mono"; font-weight: 700; font-size: 22px; }
+  .meta { margin-top: 4px; font-family: "Atkinson Hyperlegible Mono"; font-size: 12px; color: #9a9ba0; }
+  li.sel .nombre { color: #fff; }
+  li.sel { position: relative; }
+  li.sel::before { content: ""; position: absolute; left: -18px; top: 12px; bottom: 10px; width: 6px; background: #FF0000; }
+  li.sel .puntos { border-color: #FF0000; }
+  li.sel .meta { color: #fff; }
+  .barra {
+    position: absolute; left: 0; right: 0; bottom: 0; background: #FF0000; color: #111;
+    padding: 12px 18px 22px;
+  }
+  .barra .fila { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; }
+  .barra .fila span:last-child { font-family: "Atkinson Hyperlegible Mono"; }
+  .barra .prox { margin-top: 2px; font-size: 13px; }
+  .barra button {
+    margin-top: 10px; width: 100%; border: 0; border-radius: 999px; background: #111; color: #fff;
+    font-family: "Barlow Condensed"; font-weight: 800; font-size: 24px; text-transform: uppercase; letter-spacing: .04em;
+    padding: 12px 0;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="disco"></div>
+    <div class="marca">BARBER'S FACTORY</div>
+    <div class="dir">Cra. 9 #19A-17<br>Chía</div>
+  </header>
+  <div class="chevrones"></div>
+  <div class="rotulo"><b>LA PIZARRA</b><span>toca tu servicio</span></div>
+  <ul>
+    <li class="sel">
+      <div class="linea"><span class="nombre">Corte</span><span class="puntos"></span><span class="precio">35.000</span></div>
+      <div class="meta">40 min</div>
+    </li>
+    <li>
+      <div class="linea"><span class="nombre">Barba</span><span class="puntos"></span><span class="precio">20.000</span></div>
+      <div class="meta">20 min</div>
+    </li>
+    <li>
+      <div class="linea"><span class="nombre">Corte niño</span><span class="puntos"></span><span class="precio">25.000</span></div>
+      <div class="meta">30 min</div>
+    </li>
+    <li>
+      <div class="linea"><span class="nombre">Cejas</span><span class="puntos"></span><span class="precio">8.000</span></div>
+      <div class="meta">10 min</div>
+    </li>
+  </ul>
+  <div class="barra">
+    <div class="fila"><span>Corte</span><span>$ 35.000 · 40 min</span></div>
+    <div class="prox">Próxima hora libre: hoy 3:15 p. m.</div>
+    <button>Elegir hora</button>
+  </div>
+</body>
+</html>

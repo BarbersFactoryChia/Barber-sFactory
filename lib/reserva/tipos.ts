@@ -35,6 +35,20 @@ export type HoraLibre = { inicio: string; hora: string; precio: Pesos; duracionM
 export type DiaReserva = { fecha: string; libre: boolean };
 export type Disponibilidad = { fecha: string; dias: DiaReserva[]; horas: HoraLibre[] };
 
+/** Una hora del tablero: cuántos minutos libres hay desde ahí (para saber qué servicios alcanzan). */
+export type HoraTablero = { inicio: string; hora: string; hastaMin: number };
+/** Precio y duración de un servicio con ese barbero ese día (cuenta la temporada). */
+export type ServicioDelDia = { id: string; precio: Pesos; duracionMin: number };
+export type BarberoTablero = {
+  slug: string;
+  nombre: string;
+  horas: HoraTablero[];
+  /** Su primera hora libre en un día posterior, si ese día no tiene o para seguir buscando. */
+  proxima: string | null;
+  servicios: ServicioDelDia[];
+};
+export type Tablero = { fecha: string; dias: DiaReserva[]; barberos: BarberoTablero[] };
+
 export type ResumenCita = {
   inicio: string;
   fin: string;
@@ -72,6 +86,7 @@ export type FalloReserva = {
 };
 
 export type RespuestaHoras = ({ ok: true } & Disponibilidad) | FalloReserva;
+export type RespuestaTablero = ({ ok: true } & Tablero) | FalloReserva;
 /** La cita y el enlace para cancelarla o moverla (solo se entrega una vez, a quien reserva). */
 export type RespuestaCita = { ok: true; cita: ResumenCita; enlace: string } | FalloReserva;
 export type RespuestaCancelar = { ok: true; cita: ResumenCita } | FalloReserva;

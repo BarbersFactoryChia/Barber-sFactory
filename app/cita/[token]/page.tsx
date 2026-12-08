@@ -3,6 +3,8 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Encabezado } from "@/components/reserva/Encabezado";
 import { GestionCita } from "@/components/reserva/GestionCita";
+import { Pie } from "@/components/reserva/Pie";
+import { botonPrincipal, tituloPaso } from "@/components/reserva/estilos";
 import { mensajeError } from "@/lib/reserva/mensajes";
 import { consultarCita } from "@/lib/reserva/servidor";
 
@@ -26,22 +28,20 @@ export default async function Cita({ params, searchParams }: Props) {
   return (
     <>
       <Encabezado />
-      <main className="mx-auto max-w-md px-4 pb-16 pt-6">
+      <main className="mx-auto max-w-xl px-4 pt-6">
         {r.ok ? (
           <GestionCita key={token} token={token} citaInicial={r.cita} recienMovida={movida === "1"} />
         ) : (
           <div className="space-y-4">
-            <h1 className="font-display text-4xl font-bold uppercase leading-none">Cita no encontrada</h1>
+            <h1 className={tituloPaso}>Cita no encontrada</h1>
             <p>{mensajeError(r)}</p>
-            <Link
-              href="/reservar"
-              className="toque flex w-full items-center justify-center rounded-control bg-llanta px-5 py-3 text-lg font-bold text-blanco"
-            >
+            <Link href="/reservar" className={botonPrincipal}>
               Reservar una cita
             </Link>
           </div>
         )}
       </main>
+      <Pie />
     </>
   );
 }

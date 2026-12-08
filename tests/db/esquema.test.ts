@@ -93,6 +93,7 @@ describe("seguridad del esquema", () => {
       "reserva_crear",
       "reserva_horas",
       "reserva_mover",
+      "reserva_tablero",
     ]);
     for (const f of enPublic) {
       // Las del panel corren con la sesión del usuario y revisan dentro quién es y qué puede ver.

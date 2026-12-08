@@ -39,3 +39,7 @@ Thumbs.db
 
 # Ajustes locales de Claude Code
 .claude/settings.local.json
+
+# Impeccable: caché del detector y capturas de revisión (se regeneran)
+/.impeccable/hook.cache.json
+/.impeccable/review/

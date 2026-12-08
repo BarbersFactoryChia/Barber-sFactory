@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Atkinson+Hyperlegible+Next:wght@400;700&family=Atkinson+Hyperlegible+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 390px; height: 844px; overflow: hidden; }
+  body { background: #2A2A2D; color: #111; font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif; position: relative; }
+  header { display: flex; align-items: center; gap: 10px; padding: 14px 18px 10px; color: #fff; }
+  .disco { width: 34px; height: 34px; border-radius: 50%; background: #FF0000; box-shadow: 0 0 0 4px #111, 0 0 0 6px #BABBBD; }
+  .marca { font-family: "Barlow Condensed"; font-weight: 800; font-size: 20px; }
+  .dir { margin-left: auto; text-align: right; font-size: 11px; color: #BABBBD; line-height: 1.25; }
+  .chevrones {
+    height: 14px;
+    background-image: repeating-linear-gradient(135deg, transparent 0 5px, #F1F1F2 5px 8px, transparent 8px 10px),
+                      repeating-linear-gradient(45deg, transparent 0 5px, #F1F1F2 5px 8px, transparent 8px 10px);
+    background-size: 14px 7px; background-repeat: repeat-x; background-position: 0 0, 0 7px;
+  }
+  .orden {
+    position: relative; margin: 16px 14px 0; background: #fff; padding: 16px 16px 26px;
+    -webkit-mask: radial-gradient(circle 6px at 50% 100%, transparent 98%, #000) bottom / 18px 100%;
+  }
+  .tope { display: flex; justify-content: space-between; font-family: "Atkinson Hyperlegible Mono"; font-size: 12px; color: #6D6E72; }
+  .tit { margin-top: 6px; font-family: "Barlow Condensed"; font-weight: 800; font-size: 40px; line-height: .9; text-transform: uppercase; }
+  .renglon { display: flex; align-items: baseline; gap: 6px; margin-top: 10px; font-size: 15px; }
+  .renglon .k { color: #6D6E72; width: 70px; font-size: 13px; }
+  .renglon .v { font-weight: 700; }
+  .renglon .pts { flex: 1; border-bottom: 2px dotted #BABBBD; transform: translateY(-4px); }
+  .renglon .p { font-family: "Atkinson Hyperlegible Mono"; font-weight: 700; }
+  .renglon.vacio .v { color: #6D6E72; font-weight: 400; }
+  .total { margin-top: 14px; padding-top: 10px; border-top: 2px solid #111; display: flex; justify-content: space-between; align-items: baseline; }
+  .total b { font-family: "Barlow Condensed"; font-weight: 800; font-size: 22px; text-transform: uppercase; }
+  .total span { font-family: "Atkinson Hyperlegible Mono"; font-weight: 700; font-size: 22px; }
+  .sello { position: absolute; right: 18px; top: 46px; width: 92px; height: 92px; border: 3px dashed rgba(255,0,0,.35); border-radius: 50%; display: grid; place-items: center; transform: rotate(-12deg); font-family: "Barlow Condensed"; font-weight: 800; font-size: 14px; color: #C80000; text-align: center; line-height: 1; }
+  .paso { padding: 20px 18px 0; color: #fff; }
+  .paso small { font-family: "Atkinson Hyperlegible Mono"; font-size: 12px; color: #BABBBD; }
+  .paso h2 { font-family: "Barlow Condensed"; font-weight: 800; font-size: 34px; line-height: .95; text-transform: uppercase; }
+  ul { list-style: none; margin: 10px 14px 0; }
+  li { display: flex; align-items: baseline; gap: 10px; padding: 12px 4px; border-bottom: 1px solid rgba(255,255,255,.16); color: #fff; }
+  li .n { font-family: "Barlow Condensed"; font-weight: 800; font-size: 26px; text-transform: uppercase; }
+  li .m { font-family: "Atkinson Hyperlegible Mono"; font-size: 12px; color: #BABBBD; }
+  li .pr { margin-left: auto; font-family: "Atkinson Hyperlegible Mono"; font-weight: 700; }
+  li.on .n { color: #FF0000; }
+  .barra { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 18px 22px; background: #111; }
+  .barra button { width: 100%; border: 0; border-radius: 999px; background: #FF0000; color: #111; font-family: "Barlow Condensed"; font-weight: 800; font-size: 24px; text-transform: uppercase; padding: 12px 0; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="disco"></div>
+    <div class="marca">BARBER'S FACTORY</div>
+    <div class="dir">Cra. 9 #19A-17<br>Chía</div>
+  </header>
+  <div class="chevrones"></div>
+  <div class="orden">
+    <div class="tope"><span>ORDEN DE TRABAJO</span><span>lun 7 dic</span></div>
+    <div class="tit">Tu cita</div>
+    <div class="renglon"><span class="k">Servicio</span><span class="v">Corte</span><span class="pts"></span><span class="p">35.000</span></div>
+    <div class="renglon vacio"><span class="k">Barbero</span><span class="v">por elegir</span></div>
+    <div class="renglon vacio"><span class="k">Hora</span><span class="v">por elegir</span></div>
+    <div class="total"><b>Total</b><span>$ 35.000</span></div>
+    <div class="sello">SIN<br>SELLAR</div>
+  </div>
+  <div class="paso">
+    <small>1 de 4</small>
+    <h2>¿Qué te vas a hacer?</h2>
+  </div>
+  <ul>
+    <li class="on"><span class="n">Corte</span><span class="m">40 min</span><span class="pr">35.000</span></li>
+    <li><span class="n">Barba</span><span class="m">20 min</span><span class="pr">20.000</span></li>
+    <li><span class="n">Corte niño</span><span class="m">30 min</span><span class="pr">25.000</span></li>
+  </ul>
+  <div class="barra"><button>Continuar</button></div>
+</body>
+</html>

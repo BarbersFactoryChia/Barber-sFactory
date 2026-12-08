@@ -6,6 +6,7 @@ import {
   mensajeError,
   mensajeHoraTomada,
   textoCuando,
+  textoCuandoCorto,
   textoMinutos,
   textoParaCompartir,
   textoPrecio,
@@ -37,6 +38,12 @@ describe("textos de la reserva", () => {
     expect(etiquetaDia("2026-12-08", "2026-12-07")).toMatchObject({ nombre: "Mañana", numero: "8" });
     expect(etiquetaDia("2026-12-12", "2026-12-07")).toMatchObject({ nombre: "sáb", numero: "12", completo: "sábado 12 dic" });
     expect(etiquetaDia("2027-01-01", "2026-12-31").nombre).toBe("Mañana");
+  });
+
+  it("la barra de abajo dice hoy, mañana o la fecha corta", () => {
+    expect(textoCuandoCorto("2026-12-07T20:15:00Z", "2026-12-07")).toBe("Hoy · 3:15 p. m.");
+    expect(textoCuandoCorto("2026-12-08T14:00:00Z", "2026-12-07")).toBe("Mañana · 9:00 a. m.");
+    expect(textoCuandoCorto(cita.inicio, "2026-12-07")).toBe("sáb 12 dic · 3:30 p. m.");
   });
 
   it("agrupa las horas por franja", () => {

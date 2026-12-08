@@ -12,12 +12,13 @@ import { ID } from "@/tests/db/datos-ficticios";
 const FUNCIONES = new Set([
   "reserva_catalogo",
   "reserva_horas",
+  "reserva_tablero",
   "reserva_crear",
   "reserva_consultar",
   "reserva_cancelar",
   "reserva_mover",
 ]);
-const CON_NEGOCIO = new Set(["reserva_catalogo", "reserva_horas", "reserva_crear"]);
+const CON_NEGOCIO = new Set(["reserva_catalogo", "reserva_horas", "reserva_tablero", "reserva_crear"]);
 
 export async function rpcDemo(funcion: string, p: Record<string, unknown>): Promise<unknown> {
   if (!FUNCIONES.has(funcion)) throw new Error(`Función desconocida: ${funcion}`);

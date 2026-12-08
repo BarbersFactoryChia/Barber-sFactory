@@ -15,7 +15,14 @@ import { registrarFallo } from "@/lib/registro";
 import { clienteAdmin } from "@/lib/supabase/admin";
 import { normalizarTelefono } from "@/lib/telefono";
 import { esToken, hashToken, huella, ipDesdeEncabezados, nuevoToken } from "./claves";
-import { campoConError, limpiarNombre, type EntradaHoras, type EntradaMover, type EntradaReserva } from "./entradas";
+import {
+  campoConError,
+  limpiarNombre,
+  type EntradaHoras,
+  type EntradaMover,
+  type EntradaReserva,
+  type EntradaTablero,
+} from "./entradas";
 import { textoPolitica, VERSION_POLITICA } from "./politica";
 import { normalizarFallo, type FalloCrudo } from "./respuestas";
 import type {
@@ -24,12 +31,14 @@ import type {
   RespuestaCancelar,
   RespuestaCita,
   RespuestaHoras,
+  RespuestaTablero,
   ResumenCita,
 } from "./tipos";
 
 type FuncionReserva =
   | "reserva_catalogo"
   | "reserva_horas"
+  | "reserva_tablero"
   | "reserva_crear"
   | "reserva_consultar"
   | "reserva_cancelar"
@@ -82,6 +91,16 @@ export async function horasLibres(e: EntradaHoras): Promise<RespuestaHoras> {
       : await llamar("reserva_horas", { ...comun, servicios: e.servicios });
   } catch (e) {
     registrarFallo("reserva", "horas", e instanceof Error ? e.message : "");
+    return SIN_CONEXION;
+  }
+}
+
+/** Tablero de horas libres por barbero: la primera pantalla de la reserva. */
+export async function tableroHoras(e: EntradaTablero): Promise<RespuestaTablero> {
+  try {
+    return await llamar("reserva_tablero", { ipHash: await huellaIp(), barbero: e.barbero, fecha: e.fecha ?? null });
+  } catch (e) {
+    registrarFallo("reserva", "tablero", e instanceof Error ? e.message : "");
     return SIN_CONEXION;
   }
 }
