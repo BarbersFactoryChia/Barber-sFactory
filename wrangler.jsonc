@@ -4,12 +4,15 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "reservas",
-  "main": ".open-next/worker.js",
+  // worker.mjs envuelve el worker de OpenNext y agrega el despertador diario de Supabase.
+  "main": "worker.mjs",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Despertador de Supabase: todos los días a las 12:00 UTC (7:00 a. m. en Colombia).
+  "triggers": { "crons": ["0 12 * * *"] }
 }

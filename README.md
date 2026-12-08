@@ -132,8 +132,9 @@ En **Horarios** va el horario semanal de cada barbero, si recibe reservas en lí
 ## Cuidados
 
 - La base de datos está en el plan gratuito de Supabase. Ese plan **no guarda copias de seguridad
-  que se puedan descargar** y **pausa el proyecto si pasa una semana sin uso**; con el uso diario no
-  se pausa. Si se pausa, se reactiva entrando a supabase.com.
+  que se puedan descargar** y **pausa el proyecto si pasa una semana sin uso**. Para que no se
+  pause, el sistema la «despierta» solo todos los días a las 7:00 a. m. Si aun así se pausara, se
+  reactiva entrando a supabase.com.
 - Conviene que un abogado revise el texto de la política de datos (/politica-de-datos) antes de
   pedir autorizaciones a todos los clientes.
 - Los datos de los clientes (nombres, celulares, cumpleaños) no se comparten ni se copian fuera del
@@ -203,6 +204,12 @@ publica solo. El orden importa:
 2. `npm run db:pendientes` y, si hay migraciones nuevas, `npm run db:migrar`. Las migraciones van
    antes del código que las usa.
 3. `git push` a `main`.
+
+**Despertador de Supabase:** `worker.mjs` envuelve el worker de OpenNext y agrega un Cron Trigger
+(`triggers.crons` en `wrangler.jsonc`, todos los días a las 12:00 UTC) que llama `/api/despertar`;
+esa ruta hace una consulta mínima a la base para que el plan gratis no pause el proyecto. Se prueba
+en local con `npx wrangler dev --test-scheduled` y `curl "http://localhost:8787/__scheduled?cron=0+12+*+*+*"`
+después de `npm run cf:build`. Cada ejecución se ve en Cloudflare → Workers → reservas → Observability.
 
 El panel se instala como aplicación (`public/panel.webmanifest`). Su service worker (`public/sw.js`)
 solo guarda la agenda ya cargada y los archivos que necesita para verse sin internet; todo lo demás
