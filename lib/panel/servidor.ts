@@ -68,7 +68,6 @@ export type FuncionPanel =
   | "panel_fidelidad"
   | "panel_fidelidad_canjear"
   | "panel_concurso"
-  | "panel_concurso_config"
   | "panel_concurso_ocultar";
 
 export type FalloPanel = { ok: false; error: string; tipo: "validacion" | "permiso" | "sesion" | "conexion" };

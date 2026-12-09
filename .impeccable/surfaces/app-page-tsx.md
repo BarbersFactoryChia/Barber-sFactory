@@ -11,7 +11,7 @@ Alcance: la ruta "/" (app/page.tsx) y sus componentes (components/portada/), má
 
 Público: Chía, 15 a 35 años sobre todo (tendencia, calle, fútbol, música urbana) y también todas las edades; casi siempre desde el celular.
 
-Prueba y contenido: horas libres reales de hoy por barbero, servicios y precios reales (por temporada), reglas reales de la reserva, ranking real del juego. Sin fotos todavía: las trae el dueño esta semana; mientras tanto el semitono muestra la insignia, nunca una foto inventada. Sin reseñas, cifras ni premios inventados: el premio del mes lo escribe el dueño.
+Prueba y contenido: horas libres reales de hoy por barbero, servicios y precios reales (por temporada), reglas reales de la reserva, ranking real del juego. Sin fotos todavía: las trae el dueño esta semana; mientras tanto el semitono muestra la insignia, nunca una foto inventada. Sin reseñas ni cifras inventadas. El juego trae 100 cortes del día para practicar (cambian solos cada día) y un corte del mes, más trabajado, que es el único que cuenta para el ranking; el premio es siempre un corte gratis para el primero al cerrar el mes.
 
 Restricciones: logo, negro llanta y rojo; Barlow Condensed como tipo de madera; campos vacíos sin placeholders; firma «Hecho por Innoverse»; celular común fluido; juego sin librerías y cargado solo al tocar Jugar; Workers Free (3 MiB, 10 ms).
 

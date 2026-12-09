@@ -264,6 +264,19 @@ components:
     backgroundColor: "{colors.rojo}"
     textColor: "{colors.llanta}"
     padding: "10px 12px"
+  corte-del-mes:
+    backgroundColor: "{colors.blanco}"
+    textColor: "{colors.llanta}"
+    padding: "12px 14px 14px"
+  boton-jugar-mes:
+    backgroundColor: "{colors.rojo}"
+    textColor: "{colors.blanco}"
+    rounded: "{rounded.pastilla}"
+    height: "56px"
+  vale-corte-del-mes:
+    backgroundColor: "{colors.blanco}"
+    textColor: "{colors.rojo-taller}"
+    padding: "0 16px"
   codigo-reclamo:
     textColor: "{colors.rojo-taller}"
     typography: "{typography.codigo-reclamo}"
@@ -436,7 +449,7 @@ Esta sección registra la portada tal como quedó construida (app/page.tsx, comp
 
 **Creative North Star: "El afiche pegado"**
 
-La barbería se anuncia como se anuncia un baile en Chía: pliegos de papel pegados en un muro de concreto, cada uno algo torcido y con el borde rasgado, y el primero trae la cartelera con las horas libres de hoy. Se reserva tocando el afiche. Los tokens de esta superficie llevan el prefijo `afiche-`, `pliego-`, `cartelera`, `entrada`, `premio`, `ranking-concurso`, `codigo-reclamo`, `ficha-pedido`, `boton-jugar`, `herramienta` y `resultado-juego` en el frontmatter.
+La barbería se anuncia como se anuncia un baile en Chía: pliegos de papel pegados en un muro de concreto, cada uno algo torcido y con el borde rasgado, y el primero trae la cartelera con las horas libres de hoy. Se reserva tocando el afiche. Los tokens de esta superficie llevan el prefijo `afiche-`, `pliego-`, `cartelera`, `entrada`, `premio`, `ranking-concurso`, `corte-del-mes`, `boton-jugar-mes`, `vale-corte-del-mes`, `codigo-reclamo`, `ficha-pedido`, `boton-jugar`, `herramienta` y `resultado-juego` en el frontmatter.
 
 **Key Characteristics:**
 - Muro de concreto gris con grano; encima, pliegos rojo puro, blanco papel y negro llanta, rasgados arriba y abajo y girados menos de 1,2°.
@@ -490,12 +503,13 @@ El único relieve es el del papel sobre el muro. Cada pliego lleva dos sombras s
 - **Franja de entrada:** banda negra a sangre en el pie del afiche rojo, con «Corte desde» (Barlow 700 15 px, gris aro) sobre el precio real en Barlow 800 de 38–56 px blanco, y Reservar en pastilla roja. Sin catálogo, dice «Reserva en línea».
 - **Precios:** pliego blanco; cada servicio entre reglas negras de 2 px, nombre y precio en Barlow 800 de 24–36 px («desde» encima del precio cuando varía), minutos y descripción en Atkinson 15 px.
 - **La nómina:** pliego negro; cada barbero con su dorsal en rojo puro (Barlow 800 de 54–84 px), el nombre en Barlow 800 blanco y su próxima hora. Si el barbero tiene foto, va a la derecha en gris con más contraste.
-- **Afiche del concurso:** pliego rojo con el título en escalones de madera: MODO negro, BARBERO blanco con segunda tinta y «Reto de 60 segundos». Debajo, el pedido del día en papel blanco (nombre en Barlow 800 y segunda línea «el pedido de hoy» a media altura en rojo-taller, requisitos entre reglas) y Jugar en pastilla negra de 60 px con el maniquí en semitono al lado. El ranking es un papel negro girado 1°: «Ranking / de [mes]» con la segunda línea en rojo puro; el bloque del premio en rojo, con el nombre del premio en blanco con segunda tinta y «premio de [mes]» en negro (lo escribe el dueño en el panel, en Crecer); los puestos con el número en rojo (40 px el primero, 28 px el resto), el apodo en Barlow 800 de 24 px y los puntos en mono.
-- **Cabecera del juego:** ficha de papel blanco con el pedido (Barlow 800 de 34 px y la segunda línea en rojo-taller), el reloj en mono de 30 px, la mecha (barra de 6 px que se acorta, negra con la punta roja) y los requisitos en dos columnas, que al cumplirse se tachan y reciben un check rojo dibujado.
-- **Herramientas del juego:** cuatro botones de 64 px con ícono y nombre, contorno negro de 2 px y esquinas de 12 px; el elegido se llena de negro. Guardas #1–#3 en pastilla con cifras mono; Sonido tachado cuando está apagado.
-- **Tarjeta del resultado:** papel negro girado −1,2° y pegado 22 px encima del lienzo: tres estrellas de 44 px (rojas llenas, vacías con trazo navaja), el total en Barlow 800 de 64 px con «puntos» en gris aro y el desglose (Barlow 700 13 px y mono 15 px). Debajo, «Reservar este corte de verdad» en pastilla negra de 58 px, Compartir (pastilla papel) y Otra vez (contorno), y el campo de apodo vacío para entrar al ranking.
+- **Afiche del concurso:** pliego rojo con el título en escalones de madera: MODO negro, BARBERO blanco con segunda tinta y «Un corte nuevo cada día». Debajo, el corte del día en papel blanco (nombre en Barlow 800 y segunda línea «corte n.º N de 100» a media altura en rojo-taller, requisitos entre reglas, y «N días seguidos · N de 100 cortes con tres estrellas» en Barlow mayúscula cuando la persona ya ha jugado) y Jugar en pastilla negra de 60 px con el maniquí en semitono al lado. El ranking es un papel negro girado 1°: «Ranking / de [mes]» con la segunda línea en rojo puro; el bloque del premio en rojo, siempre «Corte gratis / al mejor de [mes]» con una línea que explica cómo se gana y se reclama; debajo, el **corte del mes** en un papel blanco girado −1,4° (nombre en Barlow 800, «el corte del mes · 90 segundos» en rojo-taller, sus requisitos entre reglas) con «Jugar por el corte gratis» en pastilla roja de 56 px; luego los puestos con el número en rojo (40 px el primero, 28 px el resto), el apodo en Barlow 800 de 24 px y los puntos en mono, y al pie «Ganó [mes pasado]: APODO con N».
+- **Cabecera del juego:** ficha de papel blanco con el pedido (Barlow 800 de 34 px y la segunda línea en rojo-taller), la bocina (ícono de 24 px en un blanco táctil de 44 px; gris navaja con una equis cuando el sonido está apagado) y el reloj en mono de 30 px (30 y 26 px por debajo de 380 px de ancho), la mecha (barra de 6 px que se acorta, negra con la punta roja) y, en una fila, los requisitos en una columna (que al cumplirse se tachan, reciben un check rojo dibujado que cae como sello y suenan con una campanita) junto a la **foto del pedido**: una foto blanca de 86 px girada 2,5° con el corte terminado y «Así lo quiere» al pie.
+- **Guías sobre el maniquí:** trazos rojos discontinuos de 2 px donde va el corte: el contorno de arriba para la tijera, la altura del degradado con «#a / #b» a cada lado, los bordes de la cresta, la línea a navaja y el borde de la barba o del candado. Cada guía se apaga cuando esa parte queda lista; al terminar el maniquí sonríe con tres estrellas y frunce el ceño sin ninguna.
+- **Herramientas del juego:** cuatro botones de 64 px con ícono y nombre, contorno negro de 2 px y esquinas de 12 px; el elegido se llena de negro. Guardas #0–#3 en pastilla de 44 px con cifras mono, y Listo en pastilla papel a la derecha.
+- **Tarjeta del resultado:** papel negro girado −1,2° y pegado 22 px encima del lienzo: tres estrellas de 44 px (rojas llenas, vacías con trazo navaja), el total en Barlow 800 de 64 px con «puntos» en gris aro y el desglose (Barlow 700 13 px y mono 15 px). Debajo, «Reservar este corte de verdad» en pastilla negra de 58 px, Compartir (pastilla papel) y Otra vez (contorno), En el corte del día, debajo de los puntos, «Récord tuyo en este corte», los días seguidos y «N de 100 cortes con tres estrellas», y el **vale del corte del mes**: papel blanco con borde discontinuo negro de 2 px y esquinas de 6 px, y «Juega el corte del mes por un corte gratis» en Barlow 800 de 20 px rojo-taller. En el corte del mes, el campo de apodo vacío para entrar al ranking.
 - **Código de reclamo:** el código en mono de 24 px con tracking 0,18em, rojo-taller, dentro de un doble marco de 3 px girado −2°, como un sello.
-- **Imagen para compartir** (canvas, 1080 × 1350): fondo rojo puro; MODO / BARBERO en Barlow 800 de 190 px blanco con la segunda tinta corrida 6 px × 5 px; la insignia en semitono girada 8° arriba a la derecha; el corte terminado en un papel blanco rasgado a mano (semilla fija), girado −2,2° y con sombra, a la izquierda; a la derecha el pedido (72 px negro, «EL PEDIDO DE HOY» en blanco), tres estrellas negras, el puntaje hasta 240 px con segunda tinta y «PUNTOS»; al pie la marca con «· CHÍA» y el sitio, en Barlow 700 de 38 px. Encima, el mismo grano de papel con azar de semilla (mulberry32), para que cada imagen salga igual.
+- **Imagen para compartir** (canvas, 1080 × 1350): fondo rojo puro; MODO / BARBERO en Barlow 800 de 190 px blanco con la segunda tinta corrida 6 px × 5 px; la insignia en semitono girada 8° arriba a la derecha; el corte terminado en un papel blanco rasgado a mano (semilla fija), girado −2,2° y con sombra, a la izquierda; a la derecha el nombre del corte (72 px negro, baja a 44 px si no cabe en dos líneas; «CORTE N.º N DE 100» o «EL CORTE DEL MES» en blanco), tres estrellas negras, el maniquí con la cara del resultado, el puntaje hasta 240 px con segunda tinta y «PUNTOS»; al pie la marca con «· CHÍA» y el sitio, en Barlow 700 de 38 px. Encima, el mismo grano de papel con azar de semilla (mulberry32), para que cada imagen salga igual.
 - **Pie:** sobre el muro, nombre y dirección a la izquierda; «Política de datos» y la firma «Hecho por **Innoverse**» a la derecha, en Atkinson 14 px asfalto.
 
 ### Movimiento del afiche

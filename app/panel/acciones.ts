@@ -477,10 +477,6 @@ export async function configurarCrecer(datos: unknown): Promise<Resultado<null>>
 
 // --- Concurso del juego (solo el dueño) ----------------------------------
 
-export async function configurarConcurso(datos: unknown): Promise<Resultado<null>> {
-  return ejecutar(z.object({ premio: texto(120).nullable() }), datos, "panel_concurso_config");
-}
-
 export async function ocultarPuntaje(datos: unknown): Promise<Resultado<null>> {
   return ejecutar(z.object({ id, oculto: z.boolean() }), datos, "panel_concurso_ocultar");
 }

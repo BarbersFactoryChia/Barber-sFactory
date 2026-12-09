@@ -22,7 +22,7 @@
 
 .fichaCabeza {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
 }
@@ -39,10 +39,28 @@
   color: #c80000;
 }
 
+.relojFila {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
 .reloj {
   margin: 0;
   font: 700 30px/1 var(--cifras);
   font-variant-numeric: tabular-nums;
+}
+
+/* En celulares angostos el nombre del corte, la bocina y el reloj caben en una línea. */
+@media (max-width: 379px) {
+  .fichaPedido {
+    font-size: 30px;
+  }
+
+  .reloj {
+    font-size: 26px;
+  }
 }
 
 /* La mecha que se va quemando. */
@@ -60,21 +78,26 @@
   box-shadow: inset -6px 0 0 #ff0000;
 }
 
+.pedidoFila {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 86px;
+  gap: 10px;
+  align-items: start;
+}
+
 .requisitos {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 10px;
 }
 
 .requisitos li {
   display: flex;
   align-items: center;
   gap: 4px;
-  min-height: 32px;
+  min-height: 28px;
   font: 400 14px/1.2 var(--interfaz);
+  text-wrap: pretty;
 }
 
 .hecho {
@@ -85,6 +108,35 @@
 
 .marca {
   flex: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hecho .marca {
+    animation: estampar 380ms var(--salida) both;
+  }
+}
+
+/* «Así lo quiere»: la foto del corte terminado, pegada en la esquina de la ficha. */
+.referencia {
+  margin: 2px 0 4px;
+  padding: 4px 4px 3px;
+  background: #ffffff;
+  transform: rotate(2.5deg);
+  box-shadow: 0 1px 1px rgb(17 17 17 / 0.25), 0 4px 10px rgb(17 17 17 / 0.18);
+}
+
+.referencia canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.referencia figcaption {
+  margin-top: 3px;
+  font: 800 11px/1 var(--madera);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  text-align: center;
 }
 
 /* ---------- La silla ---------- */
@@ -176,7 +228,7 @@
 
 .filaMando {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 6px;
   align-items: center;
 }
@@ -187,7 +239,7 @@
 }
 
 .guarda {
-  min-width: 46px;
+  min-width: 44px;
   min-height: 44px;
   border: 2px solid #111111;
   border-radius: 999px;
@@ -202,28 +254,30 @@
   color: #ffffff;
 }
 
-.sonido,
+.sonido {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -6px 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #111111;
+  cursor: pointer;
+}
+
+.sonido[aria-pressed="false"] {
+  color: #6d6e72;
+}
+
 .listo {
   min-height: 44px;
-  padding: 0 14px;
+  padding: 0 18px;
   border-radius: 999px;
   font: 800 17px/1 var(--madera);
   text-transform: uppercase;
   cursor: pointer;
-}
-
-.sonido {
-  border: 2px solid #111111;
-  background: transparent;
-  color: #111111;
-}
-
-.sonido[aria-pressed="false"] {
-  text-decoration: line-through;
-  text-decoration-thickness: 2px;
-}
-
-.listo {
   border: 0;
   background: #fbfbfa;
   color: #111111;
@@ -464,6 +518,31 @@
   font: 700 24px/1 var(--cifras);
   letter-spacing: 0.18em;
   transform: rotate(-2deg);
+}
+
+.marcaPersonal {
+  margin: 6px 0 0;
+  font: 400 14px/1.35 var(--interfaz);
+  color: #babbbd;
+}
+
+.marcaPersonal strong {
+  color: #ff0000;
+  font: 800 16px/1 var(--madera);
+  text-transform: uppercase;
+}
+
+/* Del corte del día al del mes: un vale recortable por un corte gratis. */
+.alMes {
+  min-height: 54px;
+  padding: 0 16px;
+  border: 2px dashed #111111;
+  border-radius: 6px;
+  background: #fbfbfa;
+  color: #c80000;
+  font: 800 20px/1.05 var(--madera);
+  text-transform: uppercase;
+  cursor: pointer;
 }
 
 .puesto .captura {

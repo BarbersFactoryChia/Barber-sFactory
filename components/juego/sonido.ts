@@ -10,7 +10,7 @@ type Motor = {
 
 /**
  * Sonidos del juego hechos con Web Audio, sin archivos: el zumbido de la máquina mientras se
- * corta, el tijeretazo y el raspado de la navaja. Se pueden apagar; el audio arranca con el
+ * corta, el tijeretazo, el raspado de la navaja y una campanita cuando una parte queda lista. Se pueden apagar; el audio arranca con el
  * primer toque (los navegadores no dejan sonar antes).
  */
 export function useSonido() {
@@ -50,6 +50,25 @@ export function useSonido() {
     },
     [audio],
   );
+
+  /** Dos notas cortas cuando una parte del pedido queda lista. */
+  const campana = useCallback(() => {
+    const a = audio();
+    if (!a) return;
+    [880, 1320].forEach((frecuencia, i) => {
+      const osc = a.createOscillator();
+      osc.type = "sine";
+      osc.frequency.value = frecuencia;
+      const gan = a.createGain();
+      const t = a.currentTime + i * 0.09;
+      gan.gain.setValueAtTime(0, t);
+      gan.gain.linearRampToValueAtTime(0.12, t + 0.01);
+      gan.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      osc.connect(gan).connect(a.destination);
+      osc.start(t);
+      osc.stop(t + 0.24);
+    });
+  }, [audio]);
 
   const parar = useCallback(() => {
     const m = motor.current;
@@ -93,7 +112,8 @@ export function useSonido() {
       parar,
       tijeretazo: () => rafaga(4200, 0.05, 0.22),
       navaja: () => rafaga(7000, 0.08, 0.12),
+      campana,
     }),
-    [activo, parar, rafaga, zumbar],
+    [activo, campana, parar, rafaga, zumbar],
   );
 }

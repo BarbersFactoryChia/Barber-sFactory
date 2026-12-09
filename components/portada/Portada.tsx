@@ -269,7 +269,7 @@ export function Portada({ catalogo, tablero, portada, hoy }: Props) {
 
         {/* 4. El concurso «Modo barbero». */}
         <Afiche color="rojo" giro={0.6} borde={2} className={s.ancho} id="concurso" etiqueta="titulo-concurso">
-          <Concurso hoy={hoy} premio={portada?.premio ?? null} ranking={portada?.ranking ?? []} mes={portada?.mes ?? null} />
+          <Concurso hoy={hoy} ranking={portada?.ranking ?? []} ganador={portada?.ganador ?? null} mes={portada?.mes ?? null} />
         </Afiche>
 
         {/* 5. Cómo llegar y horario. */}

@@ -4,15 +4,22 @@
  * (300 x 400); quien llama fija la escala.
  */
 import {
+  ALTURA_DEGRADADO,
   avance,
+  CANDADO,
+  CARA,
   CENTRO,
   contornoArriba,
+  CRESTA,
   direccion,
   LIENZO,
   LISTO,
   RADIO,
+  cabezaTerminada,
+  type Avance,
   type Estado,
   type Herramienta,
+  type Pedido,
   type Punto,
 } from "@/lib/juego/modelo";
 
@@ -94,7 +101,10 @@ function capa(ctx: CanvasRenderingContext2D) {
   ctx.stroke();
 }
 
-function cabeza(ctx: CanvasRenderingContext2D) {
+/** Cómo reacciona el maniquí al terminar: de 0 a 3 estrellas; null mientras se corta. */
+export type Animo = 0 | 1 | 2 | 3 | null;
+
+function cabeza(ctx: CanvasRenderingContext2D, animo: Animo) {
   ctx.lineWidth = 2.5;
   ctx.strokeStyle = TINTA;
   // Orejas.
@@ -113,12 +123,13 @@ function cabeza(ctx: CanvasRenderingContext2D) {
   ctx.fillStyle = MANIQUI;
   ctx.fill();
   ctx.stroke();
-  // Rasgos de maniquí: ojos cerrados, nariz y boca en una línea.
+  // Rasgos de maniquí: ojos cerrados, nariz y boca en una línea. Al terminar, reacciona al corte.
   ctx.lineWidth = 2.2;
   ctx.lineCap = "round";
   for (const lado of [-1, 1]) {
     ctx.beginPath();
-    ctx.arc(CENTRO.x + lado * 27, 210, 10, Math.PI * 0.15, Math.PI * 0.85);
+    if (animo === 3) ctx.arc(CENTRO.x + lado * 27, 216, 10, Math.PI * 1.15, Math.PI * 1.85);
+    else ctx.arc(CENTRO.x + lado * 27, 210, 10, Math.PI * 0.15, Math.PI * 0.85);
     ctx.stroke();
   }
   ctx.beginPath();
@@ -126,8 +137,18 @@ function cabeza(ctx: CanvasRenderingContext2D) {
   ctx.quadraticCurveTo(CENTRO.x + 9, 244, CENTRO.x - 3, 248);
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(CENTRO.x - 15, 268);
-  ctx.quadraticCurveTo(CENTRO.x, 273, CENTRO.x + 15, 268);
+  if (animo === 3) {
+    // Sonrisa abierta.
+    ctx.moveTo(CENTRO.x - 19, 264);
+    ctx.quadraticCurveTo(CENTRO.x, 290, CENTRO.x + 19, 264);
+    ctx.closePath();
+    ctx.fillStyle = TINTA;
+    ctx.fill();
+  } else {
+    const curva = animo === 0 ? -6 : animo === 1 ? 0 : animo === 2 ? 9 : 5;
+    ctx.moveTo(CENTRO.x - 15, 268);
+    ctx.quadraticCurveTo(CENTRO.x, 268 + curva, CENTRO.x + 15, 268);
+  }
   ctx.stroke();
 }
 
@@ -139,7 +160,7 @@ function pelo(ctx: CanvasRenderingContext2D, e: Estado) {
     ctx.beginPath();
     ctx.moveTo(m.raiz.x, m.raiz.y);
     ctx.lineTo(m.raiz.x + m.dir.x * (m.largo + 1.5), m.raiz.y + m.dir.y * (m.largo + 1.5));
-    ctx.lineWidth = 3.6;
+    ctx.lineWidth = m.zona === "barba" ? 3 : 3.6;
     ctx.strokeStyle = `rgba(17,17,17,${0.18 + m.largo * 0.09})`;
     ctx.stroke();
   }
@@ -152,7 +173,7 @@ function pelo(ctx: CanvasRenderingContext2D, e: Estado) {
     ctx.beginPath();
     ctx.moveTo(m.raiz.x, m.raiz.y);
     ctx.quadraticCurveTo(control.x, control.y, fin.x, fin.y);
-    ctx.lineWidth = 6.4;
+    ctx.lineWidth = m.zona === "barba" ? 4.6 : 6.4;
     ctx.strokeStyle = TINTA;
     ctx.stroke();
     if (m.cera > 0.25) {
@@ -166,12 +187,11 @@ function pelo(ctx: CanvasRenderingContext2D, e: Estado) {
   }
 }
 
-function guia(ctx: CanvasRenderingContext2D, e: Estado) {
-  if (e.guia.length === 0) return;
+function lineas(ctx: CanvasRenderingContext2D, e: Estado) {
   ctx.lineCap = "round";
-  for (let i = 1; i < e.guia.length; i++) {
-    const a = e.guia[i - 1]!;
-    const b = e.guia[i]!;
+  for (const guia of e.lineas) for (let i = 1; i < guia.length; i++) {
+    const a = guia[i - 1]!;
+    const b = guia[i]!;
     ctx.beginPath();
     ctx.moveTo(a.x, a.y);
     ctx.lineTo(b.x, b.y);
@@ -184,10 +204,8 @@ function guia(ctx: CanvasRenderingContext2D, e: Estado) {
   ctx.setLineDash([]);
 }
 
-/** Por dónde pasar la tijera arriba. Se borra cuando el largo ya quedó como lo pide el cliente. */
-function contorno(ctx: CanvasRenderingContext2D, e: Estado) {
-  if (avance(e).arriba >= LISTO) return;
-  const puntos = contornoArriba(e);
+/** Traza en rojo punteado, con un filo blanco debajo para que se lea sobre el pelo negro. */
+function punteado(ctx: CanvasRenderingContext2D, puntos: readonly Punto[]) {
   if (puntos.length < 2) return;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
@@ -202,6 +220,65 @@ function contorno(ctx: CanvasRenderingContext2D, e: Estado) {
   ctx.strokeStyle = ROJO;
   ctx.stroke();
   ctx.setLineDash([]);
+}
+
+function rotulo(ctx: CanvasRenderingContext2D, texto: string, x: number, y: number) {
+  ctx.font = "700 11px ui-monospace, monospace";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = PAPEL;
+  ctx.strokeText(texto, x, y);
+  ctx.fillStyle = ROJO;
+  ctx.fillText(texto, x, y);
+}
+
+const enOvalo = (t: number, dx: number, dy: number): Punto => ({
+  x: CARA.x + Math.cos((t * Math.PI) / 180) * (CARA.rx - dx),
+  y: CARA.y + Math.sin((t * Math.PI) / 180) * (CARA.ry - dy),
+});
+
+/**
+ * Las guías de lo que falta: por dónde pasar la tijera arriba, dónde cambia la guarda del
+ * degradado, dónde termina la cresta y por dónde va la navaja en la barba. Cada guía se borra
+ * cuando su parte ya quedó como la pide el cliente.
+ */
+function guias(ctx: CanvasRenderingContext2D, e: Estado, a: Avance) {
+  const p = e.pedido;
+  if (a.arriba < LISTO) punteado(ctx, contornoArriba(e));
+  if (a.lados < LISTO && p.lados.tipo === "degradado") {
+    const y = ALTURA_DEGRADADO[p.lados.altura];
+    const dx = Math.sqrt(Math.max(0, RADIO * RADIO - (y - CENTRO.y) ** 2));
+    for (const lado of [-1, 1]) {
+      const x = CENTRO.x + lado * dx;
+      punteado(ctx, [
+        { x: x + lado * 22, y },
+        { x: x - lado * 8, y },
+      ]);
+      rotulo(ctx, `#${p.lados.arriba}`, x + lado * 32, y - 9);
+      rotulo(ctx, `#${p.lados.abajo}`, x + lado * 32, y + 10);
+    }
+  }
+  if (a.lados < LISTO && p.cresta) {
+    for (const g of [-90 - CRESTA, -90 + CRESTA]) {
+      const r = (g * Math.PI) / 180;
+      punteado(ctx, [
+        { x: CENTRO.x + Math.cos(r) * (RADIO - 4), y: CENTRO.y + Math.sin(r) * (RADIO - 4) },
+        { x: CENTRO.x + Math.cos(r) * (RADIO + 44), y: CENTRO.y + Math.sin(r) * (RADIO + 44) },
+      ]);
+    }
+  }
+  if (a.barba < LISTO && p.barba && p.barba.tipo !== "maquina") {
+    const tramos: [number, number][] = p.barba.tipo === "candado" ? [[28, CANDADO.desde - 4], [CANDADO.hasta + 4, 152]] : [[28, 152]];
+    for (const [t0, t1] of tramos) {
+      const puntos: Punto[] = [];
+      for (let t = t0; t <= t1; t += 4) puntos.push(enOvalo(t, 3.5, 4));
+      punteado(ctx, puntos);
+    }
+    if (p.barba.tipo === "candado") {
+      for (const t of [CANDADO.desde - 2, CANDADO.hasta + 2]) punteado(ctx, [enOvalo(t, -8, -8), enOvalo(t, 14, 16)]);
+    }
+  }
 }
 
 function pelitos(ctx: CanvasRenderingContext2D, lista: readonly Pelito[]) {
@@ -233,19 +310,28 @@ function puntero(ctx: CanvasRenderingContext2D, p: Punto, h: Herramienta) {
 export function dibujarEscena(
   ctx: CanvasRenderingContext2D,
   e: Estado,
-  extra: { pelitos?: readonly Pelito[]; puntero?: Punto | null; herramienta?: Herramienta; fondo?: boolean; contorno?: boolean } = {},
+  extra: { pelitos?: readonly Pelito[]; puntero?: Punto | null; herramienta?: Herramienta; fondo?: boolean; guias?: boolean; animo?: Animo } = {},
 ): void {
   if (extra.fondo !== false) {
     ctx.fillStyle = PAPEL;
     ctx.fillRect(0, 0, LIENZO.ancho, LIENZO.alto);
   }
   capa(ctx);
-  cabeza(ctx);
+  cabeza(ctx, extra.animo ?? null);
   pelo(ctx, e);
-  guia(ctx, e);
-  if (extra.contorno) contorno(ctx, e);
+  lineas(ctx, e);
+  if (extra.guias) guias(ctx, e, avance(e));
   if (extra.pelitos) pelitos(ctx, extra.pelitos);
   if (extra.puntero && extra.herramienta) puntero(ctx, extra.puntero, extra.herramienta);
+}
+
+/** Cómo lo quiere el cliente: la cabeza terminada, sin guías, encuadrada en la cabeza (cuadrada). */
+export function dibujarReferencia(canvas: HTMLCanvasElement, pedido: Pedido): void {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const escala = canvas.width / 240;
+  ctx.setTransform(escala, 0, 0, escala, -30 * escala, -84 * escala);
+  dibujarEscena(ctx, cabezaTerminada(pedido));
 }
 
 function estrella(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, llena: boolean) {
@@ -273,7 +359,7 @@ function estrella(ctx: CanvasRenderingContext2D, x: number, y: number, r: number
 export async function imagenParaCompartir(
   e: Estado,
   resultado: { total: number; estrellas: number },
-  textos: { marca: string; sitio: string },
+  textos: { marca: string; sitio: string; subtitulo: string },
 ): Promise<Blob | null> {
   const lienzo = document.createElement("canvas");
   lienzo.width = 1080;
@@ -323,7 +409,7 @@ export async function imagenParaCompartir(
   ctx.clip();
   ctx.translate(-280, -370);
   ctx.scale(escala, escala);
-  dibujarEscena(ctx, e, { fondo: false });
+  dibujarEscena(ctx, e, { fondo: false, animo: resultado.estrellas as Animo });
   ctx.restore();
 
   // A la derecha: el pedido, las estrellas y el puntaje, que es lo que se reta.
@@ -331,10 +417,24 @@ export async function imagenParaCompartir(
   ctx.textAlign = "left";
   ctx.fillStyle = TINTA;
   ctx.font = `800 72px ${familia}`;
-  ctx.fillText(e.pedido.nombre.toUpperCase(), x, 590);
+  // El nombre en una o dos líneas, achicado hasta que quepa en la columna.
+  const palabras = e.pedido.nombre.toUpperCase().split(" ");
+  let filas: string[] = [];
+  let cuerpo = 72;
+  for (; cuerpo >= 44; cuerpo -= 8) {
+    ctx.font = `800 ${cuerpo}px ${familia}`;
+    filas = [];
+    for (const p of palabras) {
+      const ultima = filas.at(-1);
+      if (ultima && ctx.measureText(`${ultima} ${p}`).width <= 370) filas[filas.length - 1] = `${ultima} ${p}`;
+      else filas.push(p);
+    }
+    if (filas.length <= 2) break;
+  }
+  filas.forEach((f, i) => ctx.fillText(f, x, 590 - (filas.length - 1 - i) * cuerpo * 0.95, 380));
   ctx.fillStyle = PAPEL;
   ctx.font = `800 34px ${familia}`;
-  ctx.fillText("EL PEDIDO DE HOY", x + 2, 630);
+  ctx.fillText(textos.subtitulo.toUpperCase(), x + 2, 630, 380);
   for (let i = 0; i < 3; i++) estrella(ctx, x + 40 + i * 100, 740, 40, i < resultado.estrellas);
   const cifra = String(resultado.total);
   let tamano = 240;

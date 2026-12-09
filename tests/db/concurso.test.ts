@@ -1,7 +1,8 @@
 /**
- * Portada pública y concurso «Modo barbero»: horario del local, ranking del mes (el mejor puntaje
- * de cada apodo, sin los ocultos), una sola entrada por partida, límite por IP y la gestión del
- * dueño desde el panel. Datos ficticios; cada prueba corre en una transacción que se deshace.
+ * Portada pública y concurso «Modo barbero»: horario del local, ranking del corte del mes (el mejor
+ * puntaje de cada apodo, sin los ocultos), ganador del mes pasado, una sola entrada por partida,
+ * límite por IP y la gestión del dueño desde el panel. Datos ficticios; cada prueba corre en una
+ * transacción que se deshace.
  */
 import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -26,10 +27,12 @@ type Portada = {
   ok: true;
   hoy: string;
   mes: string;
-  premio: string | null;
   horario: { dia: number; abre: string; cierra: string }[];
   ranking: { apodo: string; puntaje: number; estrellas: number }[];
+  ganador: { mes: string; apodo: string; puntaje: number } | null;
 };
+type PanelPuntaje = { id: string; apodo: string; puntaje: number; codigo: string; oculto: boolean };
+type Panel = { mes: string; puntajes: PanelPuntaje[]; anterior: { mes: string; puntajes: PanelPuntaje[] } };
 type Registro = { ok: true; posicion: number } | { ok: false; error: string };
 
 const rpc = <T = Record<string, unknown>>(funcion: string, p: Record<string, unknown> = {}) =>
@@ -43,7 +46,7 @@ const registrar = (apodo: string, puntaje: number, extra: Record<string, unknown
     apodo,
     puntaje,
     estrellas: puntaje >= 800 ? 3 : puntaje >= 550 ? 2 : 1,
-    pedido: "fade-alto",
+    pedido: "mes-12",
     codigo: "K7M2QP",
     ...extra,
   });
@@ -62,9 +65,21 @@ describe("portada", () => {
       expect(r.horario).toEqual([{ dia: 2, abre: "09:00", cierra: "20:30" }]);
       expect(r.mes.endsWith("-01")).toBe(true);
       expect(r.ranking).toEqual([]);
+      expect(r.ganador).toBeNull();
     });
   });
 });
+
+/** Puntaje guardado directo en la tabla (de otro mes, o de antes del corte del mes). */
+async function puntajeDirecto(apodo: string, puntaje: number, mes: string, pedido = "mes-11", codigo = "PQR234") {
+  await db.query(
+    `insert into public.concurso_puntajes (negocio_id, mes, apodo, puntaje, estrellas, pedido, partida_hash, codigo)
+     values ($1, $2, $3, $4, 3, $5, $6, $7)`,
+    [ID.negocio, mes, apodo, puntaje, pedido, hash(0x9000 + partida++), codigo],
+  );
+}
+
+const mesPasado = async () => (await valor<string>(db, `select (date_trunc('month', now() at time zone 'America/Bogota') - interval '1 month')::date::text as r`));
 
 describe("concurso", () => {
   it("el ranking muestra el mejor puntaje de cada apodo, del mejor al peor", async () => {
@@ -94,6 +109,8 @@ describe("concurso", () => {
       expect(await registrar("X", 500)).toEqual({ ok: false, error: "datos_invalidos" });
       expect(await registrar("Apodo", 1001)).toEqual({ ok: false, error: "datos_invalidos" });
       expect(await registrar("Apodo", 500, { pedido: "<script>" })).toEqual({ ok: false, error: "datos_invalidos" });
+      // Solo entra el corte del mes: los cortes del día son para practicar.
+      expect(await registrar("Apodo", 500, { pedido: "dia-37" })).toEqual({ ok: false, error: "datos_invalidos" });
       expect(await registrar("Apodo", 500, { ipHash: "no-es-hash" })).toEqual({ ok: false, error: "datos_invalidos" });
       // El código de reclamo lo pone el servidor; sin él, o con letras que se confunden, no entra.
       expect(await registrar("Apodo", 500, { codigo: null })).toEqual({ ok: false, error: "datos_invalidos" });
@@ -108,6 +125,27 @@ describe("concurso", () => {
     });
   });
 
+  it("los puntajes de antes del corte del mes no cuentan en el ranking", async () => {
+    await como(db, servidor, async () => {
+      const mes = await valor<string>(db, `select date_trunc('month', now() at time zone 'America/Bogota')::date::text as r`);
+      await puntajeDirecto("Viejito", 999, mes, "fade-alto");
+      expect(await registrar("Nuevo", 400)).toMatchObject({ ok: true, posicion: 1 });
+      expect((await rpc<Portada>("sitio_portada")).ranking.map((x) => x.apodo)).toEqual(["Nuevo"]);
+    });
+  });
+
+  it("la portada muestra al ganador del mes pasado, sin su código", async () => {
+    await como(db, servidor, async () => {
+      const pasado = await mesPasado();
+      await puntajeDirecto("Campeon", 960, pasado);
+      await puntajeDirecto("Segundo", 900, pasado);
+      const r = await rpc<Portada>("sitio_portada");
+      expect(r.ganador).toEqual({ mes: pasado, apodo: "Campeon", puntaje: 960 });
+      expect(r.ranking).toEqual([]);
+      expect(JSON.stringify(r)).not.toContain("PQR234");
+    });
+  });
+
   it("nadie lee la tabla de puntajes directamente", async () => {
     for (const s of [{ rol: "anon" } as Sesion, dueno]) {
       const e = await como(db, s, () => error(db, `select * from public.concurso_puntajes`));
@@ -117,7 +155,7 @@ describe("concurso", () => {
 });
 
 describe("concurso en el panel", () => {
-  it("el dueño escribe el premio y oculta un apodo del ranking", async () => {
+  it("el dueño ve los códigos de reclamo y oculta un apodo del ranking", async () => {
     await db.exec("begin");
     try {
       await db.exec("set local role service_role");
@@ -129,9 +167,7 @@ describe("concurso en el panel", () => {
         JSON.stringify({ sub: ID.usuarioDueno, role: "authenticated" }),
       ]);
       await db.exec("set local role authenticated");
-      await rpc("panel_concurso_config", { premio: "Corte gratis" });
-      const panel = await rpc<{ premio: string; puntajes: { id: string; apodo: string; codigo: string; oculto: boolean }[] }>("panel_concurso");
-      expect(panel.premio).toBe("Corte gratis");
+      const panel = await rpc<Panel>("panel_concurso");
       const malo = panel.puntajes.find((x) => x.apodo === "Malapalabra");
       expect(malo).toBeDefined();
       // El dueño ve el código de reclamo de cada puntaje; el público, no (sitio_portada no lo trae).
@@ -141,9 +177,36 @@ describe("concurso en el panel", () => {
       await db.exec("reset role");
       await db.exec("set local role service_role");
       const r = await rpc<Portada>("sitio_portada");
-      expect(r.premio).toBe("Corte gratis");
       expect(r.ranking.map((x) => x.apodo)).toEqual(["Cortico"]);
       expect(JSON.stringify(r)).not.toContain("K7M2QP");
+    } finally {
+      await db.exec("rollback");
+    }
+  });
+
+  it("al cerrar el mes, el dueño sigue viendo a los tres primeros del mes pasado con su código", async () => {
+    await db.exec("begin");
+    try {
+      await db.exec("set local role service_role");
+      const pasado = await mesPasado();
+      await puntajeDirecto("Campeon", 960, pasado, "mes-11", "GANA23");
+      await puntajeDirecto("campeon", 700, pasado);
+      await puntajeDirecto("Segundo", 900, pasado);
+      await puntajeDirecto("Tercero", 800, pasado);
+      await puntajeDirecto("Cuarto", 700, pasado);
+      await db.exec("reset role");
+      await db.query("select set_config('request.jwt.claims', $1, true)", [
+        JSON.stringify({ sub: ID.usuarioDueno, role: "authenticated" }),
+      ]);
+      await db.exec("set local role authenticated");
+      const panel = await rpc<Panel>("panel_concurso");
+      expect(panel.anterior.mes).toBe(pasado);
+      expect(panel.anterior.puntajes.map((x) => [x.apodo, x.puntaje])).toEqual([
+        ["Campeon", 960],
+        ["Segundo", 900],
+        ["Tercero", 800],
+      ]);
+      expect(panel.anterior.puntajes[0]!.codigo).toBe("GANA23");
     } finally {
       await db.exec("rollback");
     }
@@ -152,15 +215,12 @@ describe("concurso en el panel", () => {
   it("un barbero no gestiona el concurso", async () => {
     await como(db, barbero, async () => {
       expect((await error(db, `select public.panel_concurso('{}'::jsonb)`)).code).toBe("42501");
-      expect((await error(db, `select public.panel_concurso_config('{"premio":"x"}'::jsonb)`)).code).toBe("42501");
     });
   });
 
-  it("el premio vacío apaga el premio", async () => {
-    await como(db, dueno, async () => {
-      await rpc("panel_concurso_config", { premio: "Corte gratis" });
-      await rpc("panel_concurso_config", { premio: null });
-      expect((await rpc<{ premio: string | null }>("panel_concurso")).premio).toBeNull();
+  it("el premio ya no se configura: siempre es un corte gratis", async () => {
+    await como(db, servidor, async () => {
+      expect(await valor<number>(db, `select count(*)::int as r from pg_proc where proname = 'panel_concurso_config'`)).toBe(0);
     });
   });
 });

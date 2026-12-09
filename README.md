@@ -131,18 +131,25 @@ La página principal muestra las horas libres de hoy (al tocar una, se abre la r
 ya elegida), los precios, los barberos, cómo llegar y el horario. Todo sale de la base: si cambias
 un precio o un horario en el panel, la página cambia sola.
 
-**Modo barbero** es un reto de 60 segundos: cada día hay un pedido distinto (por ejemplo, «Cresta:
-lados con máquina #1, arriba con tijera, cera») y el cliente lo corta en un maniquí. Saca de una a
-tres estrellas, puede compartir la imagen de su corte y entrar al ranking del mes con un apodo
-(nunca se pide el celular).
+**Modo barbero** es un juego en el que el cliente corta a un maniquí con máquina (guardas #0 a #3),
+tijera, navaja y cera, siguiendo lo que pide la ficha. Saca de una a tres estrellas y puede compartir
+la imagen de su corte.
 
-- En **Crecer → Concurso del juego** escribes el **premio del mes**. Si lo dejas vacío, el ranking
-  sale sin premio.
-- Ahí mismo ves los puntajes del mes, cada uno con su **código de reclamo**, y puedes **ocultar** un
-  apodo que no deba salir en público.
-- El ganador es el primero del ranking al cerrar el mes. Como el apodo es público, el premio se
-  entrega solo a quien muestre el código de ese puntaje: el juego se lo da al entrar al ranking y
-  le pide guardarlo con una captura.
+- **El corte del día** (60 segundos) es para practicar: hay 100 cortes distintos y cada día sale
+  otro solo, sin que nadie tenga que cambiar nada. No entra al ranking; el celular de cada quien
+  recuerda su mejor puntaje, los días seguidos que lleva jugando y cuántos de los 100 cortes ha
+  sacado con tres estrellas.
+- **El corte del mes** (90 segundos) es más trabajado y es el único que cuenta para el ranking. Cambia
+  solo el primer día de cada mes.
+- **El premio es siempre un corte gratis** para el primero del ranking al cerrar el mes. No hay que
+  configurarlo.
+- Para entrar al ranking se pide solo un apodo (nunca el celular). El servidor repite el corte trazo
+  por trazo y calcula el puntaje él mismo: no se puede mandar un puntaje inventado.
+- En **Crecer → Concurso del juego** ves los puntajes del mes, cada uno con su **código de reclamo**,
+  puedes **ocultar** un apodo que no deba salir en público y, arriba, los tres primeros del mes
+  pasado con sus códigos para entregar el corte gratis.
+- Como el apodo es público, el corte gratis se entrega solo a quien muestre el código de ese
+  puntaje: el juego se lo da al entrar al ranking y le pide guardarlo con una captura.
 - Las fotos reales del local y de los barberos se agregan cuando estén listas; la página no usa
   fotos inventadas.
 

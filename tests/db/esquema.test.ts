@@ -91,7 +91,6 @@ describe("seguridad del esquema", () => {
       "panel_cobrar",
       "panel_cobro_preparar",
       "panel_concurso",
-      "panel_concurso_config",
       "panel_concurso_ocultar",
       "panel_crecer",
       "panel_crecer_config",

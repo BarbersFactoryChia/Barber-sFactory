@@ -25,18 +25,25 @@ describe("apodo", () => {
 describe("ficha de partida", () => {
   it("solo vale firmada con la clave y en el tiempo de una partida", () => {
     const inicio = Date.UTC(2026, 11, 8, 15);
-    const ficha = nuevaPartida(CLAVE, inicio);
-    expect(revisarPartida(CLAVE, ficha, inicio + 61_000)).toBe("valida");
-    expect(revisarPartida(CLAVE, ficha, inicio + PARTIDA_MIN_MS - 1)).toBe("invalida");
-    expect(revisarPartida(CLAVE, ficha, inicio + PARTIDA_MAX_MS + 1)).toBe("vencida");
-    expect(revisarPartida("otra-clave-distinta-para-la-prueba", ficha, inicio + 61_000)).toBe("invalida");
-    expect(revisarPartida(CLAVE, ficha.slice(0, -1) + (ficha.endsWith("A") ? "B" : "A"), inicio + 61_000)).toBe("invalida");
-    expect(revisarPartida(CLAVE, "cualquier-cosa", inicio)).toBe("invalida");
+    const ficha = nuevaPartida(CLAVE, "mes-12", inicio);
+    expect(revisarPartida(CLAVE, ficha, inicio + 91_000)).toEqual({ estado: "valida", pedido: "mes-12", transcurrido: 91_000 });
+    expect(revisarPartida(CLAVE, ficha, inicio + PARTIDA_MIN_MS - 1).estado).toBe("invalida");
+    expect(revisarPartida(CLAVE, ficha, inicio + PARTIDA_MAX_MS + 1).estado).toBe("vencida");
+    expect(revisarPartida("otra-clave-distinta-para-la-prueba", ficha, inicio + 61_000).estado).toBe("invalida");
+    expect(revisarPartida(CLAVE, ficha.slice(0, -1) + (ficha.endsWith("A") ? "B" : "A"), inicio + 61_000).estado).toBe("invalida");
+    expect(revisarPartida(CLAVE, "cualquier-cosa", inicio).estado).toBe("invalida");
+  });
+
+  it("el corte del mes va firmado: cambiarlo invalida la ficha", () => {
+    const inicio = Date.UTC(2026, 11, 8, 15);
+    const ficha = nuevaPartida(CLAVE, "mes-12", inicio);
+    expect(revisarPartida(CLAVE, ficha.replace(".mes-12.", ".mes-1."), inicio + 61_000).estado).toBe("invalida");
+    expect(() => nuevaPartida(CLAVE, "Mes 12")).toThrow();
   });
 
   it("cada ficha es distinta y su hash es sha256 en hexadecimal", () => {
-    const a = nuevaPartida(CLAVE);
-    expect(a).not.toBe(nuevaPartida(CLAVE));
+    const a = nuevaPartida(CLAVE, "mes-12");
+    expect(a).not.toBe(nuevaPartida(CLAVE, "mes-12"));
     expect(hashPartida(a)).toMatch(/^[0-9a-f]{64}$/);
   });
 });

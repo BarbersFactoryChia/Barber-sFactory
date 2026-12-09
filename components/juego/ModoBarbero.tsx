@@ -4,34 +4,42 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition, type FormEvent, type PointerEvent } from "react";
 import { marca } from "@/config/brand";
+import { Grabadora } from "@/lib/juego/jugada";
 import {
   avance,
-  DURACION_S,
+  GUARDAS,
   LIENZO,
   LISTO,
   nuevaCabeza,
-  pasar,
   punta,
   puntuar,
   requisitos,
+  type Clave,
+  type Corte,
   type Desglose,
-  type Estado,
   type Guarda,
   type Herramienta,
   type Pedido,
   type Punto,
 } from "@/lib/juego/modelo";
+import { guardarPartida, type Progreso } from "@/lib/juego/progreso";
 import { entrarAlRanking } from "@/lib/portada/acciones";
 import type { ErrorConcurso } from "@/lib/portada/tipos";
-import { dibujarEscena, imagenParaCompartir, moverPelitos, soltarPelitos, type Pelito } from "./dibujo";
+import { dibujarEscena, dibujarReferencia, imagenParaCompartir, moverPelitos, soltarPelitos, type Animo, type Pelito } from "./dibujo";
 import s from "./juego.module.css";
 import { useSonido } from "./sonido";
 
 type Props = {
   pedido: Pedido;
-  /** Ficha firmada de la partida (null si no se pudo pedir: se juega igual, sin ranking). */
+  /** El corte del día es para practicar; el del mes es el que entra al ranking. */
+  modo: "dia" | "mes";
+  /** Fecha de hoy en Colombia, «YYYY-MM-DD» (para la racha del corte del día). */
+  hoy: string;
+  /** Ficha firmada de la partida del mes (null si no se pudo pedir: se juega igual, sin ranking). */
   partida: string | null;
   onOtraVez: () => void;
+  /** Del corte del día al corte del mes. */
+  onCorteDelMes?: () => void;
 };
 
 const HERRAMIENTAS: { id: Herramienta; nombre: string }[] = [
@@ -41,10 +49,14 @@ const HERRAMIENTAS: { id: Herramienta; nombre: string }[] = [
   { id: "cera", nombre: "Cera" },
 ];
 
+const NOMBRE_PARTE: Record<Clave, string> = { lados: "Lados", arriba: "Arriba", linea: "Línea", cera: "Cera", barba: "Barba" };
+
 const MENSAJES: Record<ErrorConcurso, string> = {
   datos_invalidos: "Ese apodo no sirve: usa de 2 a 16 letras o números.",
   apodo_no_permitido: "Ese apodo no se puede usar. Prueba con otro.",
+  partida_invalida: "No pudimos comprobar esta partida. Juega otra vez para entrar al ranking.",
   partida_vencida: "Pasó mucho tiempo desde que jugaste. Juega otra vez para entrar al ranking.",
+  corte_cambiado: "Ya cambió el corte del mes. Juega el nuevo para entrar al ranking.",
   partida_usada: "Esta partida ya está en el ranking.",
   demasiados_intentos: "Muchos intentos seguidos. Espera un rato y vuelve a jugar.",
   sin_conexion: "No hay conexión. Intenta otra vez en un momento.",
@@ -106,30 +118,74 @@ function Estrellas({ n }: { n: number }) {
   );
 }
 
+/** Cómo lo quiere el cliente: la cabeza terminada, en pequeño junto al pedido. */
+function Referencia({ pedido }: { pedido: Pedido }) {
+  const lienzo = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = lienzo.current;
+    if (!canvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(canvas.clientWidth * dpr);
+    canvas.height = canvas.width;
+    dibujarReferencia(canvas, pedido);
+  }, [pedido]);
+  return (
+    <figure className={s.referencia}>
+      <canvas ref={lienzo} aria-hidden="true" />
+      <figcaption>Así lo quiere</figcaption>
+    </figure>
+  );
+}
+
+/** Bocina; tachada cuando el sonido está apagado. */
+function IconoSonido({ activo }: { activo: boolean }) {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
+      {activo ? <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /> : <path d="m16 9 6 6m0-6-6 6" />}
+    </svg>
+  );
+}
+
 /** «1:00», «0:42». */
 const reloj = (segundos: number) => `${Math.floor(segundos / 60)}:${String(segundos % 60).padStart(2, "0")}`;
+const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
-export default function ModoBarbero({ pedido, partida, onOtraVez }: Props) {
+export default function ModoBarbero({ pedido, modo, hoy, partida, onOtraVez, onCorteDelMes }: Props) {
   const router = useRouter();
+  const duracion = pedido.duracion;
   const caja = useRef<HTMLDivElement>(null);
   const lienzo = useRef<HTMLCanvasElement>(null);
-  const estado = useRef<Estado>(nuevaCabeza(pedido));
+  // La cabeza se arma una sola vez por partida («Otra vez» monta el juego de nuevo).
+  const [inicial] = useState(() => {
+    const cabeza = nuevaCabeza(pedido);
+    return { cabeza, grabadora: new Grabadora(cabeza), avance: avance(cabeza) };
+  });
+  const estado = useRef(inicial.cabeza);
+  const grabadora = useRef(inicial.grabadora);
   const pelitos = useRef<Pelito[]>([]);
   const puntero = useRef<Punto | null>(null);
   const presionado = useRef(false);
+  const trazo = useRef<Herramienta>("maquina");
   const inicio = useRef<number | null>(null);
+  const terminado = useRef(false);
+  const animo = useRef<Animo>(null);
+  const listos = useRef(new Set<Clave>());
   const ultimoVibrar = useRef(0);
+  const pintarUnaVez = useRef<() => void>(() => undefined);
+  const jugada = useRef<ReturnType<Grabadora["jugada"]> | null>(null);
   const sonido = useSonido();
 
   const [herramienta, setHerramienta] = useState<Herramienta>("maquina");
-  const [guarda, setGuarda] = useState<Guarda>(pedido.guarda === 1 ? 3 : 1);
-  const [restante, setRestante] = useState(DURACION_S);
-  const [progreso, setProgreso] = useState(() => avance(nuevaCabeza(pedido)));
+  const [guarda, setGuarda] = useState<Guarda>(3);
+  const [restante, setRestante] = useState(duracion);
+  const [progreso, setProgreso] = useState(inicial.avance);
   const [empezado, setEmpezado] = useState(false);
   const [resultado, setResultado] = useState<Desglose | null>(null);
+  const [marcaPersonal, setMarcaPersonal] = useState<Progreso | null>(null);
   const [apodo, setApodo] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [entrada, setEntrada] = useState<{ posicion: number | null; codigo: string } | null>(null);
+  const [entrada, setEntrada] = useState<{ posicion: number | null; codigo: string; puntaje: number } | null>(null);
   const [enviando, iniciar] = useTransition();
   const [compartiendo, setCompartiendo] = useState(false);
 
@@ -142,46 +198,66 @@ export default function ModoBarbero({ pedido, partida, onOtraVez }: Props) {
   }, [herramienta, guarda]);
 
   const terminar = useCallback(() => {
-    if (resultado) return;
-    const segundos = inicio.current === null ? DURACION_S : DURACION_S - (performance.now() - inicio.current) / 1000;
+    if (terminado.current) return;
+    terminado.current = true;
+    const ms = inicio.current === null ? 0 : performance.now() - inicio.current;
+    const segundos = duracion - ms / 1000;
     presionado.current = false;
     sonido.parar();
+    jugada.current = grabadora.current.jugada(ms);
+    const r = puntuar(estado.current, segundos);
+    animo.current = r.estrellas;
     // El reloj se queda en lo que sobró: eso es lo que suma en «Tiempo».
     setRestante(Math.max(0, Math.ceil(segundos)));
-    setResultado(puntuar(estado.current, segundos));
-  }, [resultado, sonido]);
+    setResultado(r);
+    if (modo === "dia") setMarcaPersonal(guardarPartida(hoy, pedido.id, r.total));
+  }, [duracion, hoy, modo, pedido.id, sonido]);
 
-  // Bucle de dibujo y reloj (solo mientras se juega).
+  // Bucle de dibujo y reloj. Al terminar pinta la reacción del maniquí y se detiene cuando los
+  // pelitos dejan de caer.
   useEffect(() => {
-    if (resultado) return;
     const canvas = lienzo.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
     let cuadro = 0;
     let vivo = true;
     let ultimoAvance = 0;
-    const pintar = (ahora: number) => {
-      if (!vivo) return;
+    const dibujar = () => {
       const escala = canvas.width / LIENZO.ancho;
       ctx.setTransform(escala, 0, 0, escala, 0, 0);
-      moverPelitos(pelitos.current);
       dibujarEscena(ctx, estado.current, {
         pelitos: pelitos.current,
-        puntero: presionado.current ? puntero.current : null,
-        herramienta: herramientaRef.current,
-        contorno: true,
+        puntero: !terminado.current && presionado.current ? puntero.current : null,
+        herramienta: trazo.current,
+        guias: !terminado.current,
+        animo: animo.current,
       });
-      if (inicio.current !== null) {
-        const quedan = Math.max(0, DURACION_S - (ahora - inicio.current) / 1000);
-        setRestante(Math.ceil(quedan));
-        if (quedan <= 0) {
-          terminar();
-          return;
+    };
+    pintarUnaVez.current = dibujar;
+    const pintar = (ahora: number) => {
+      if (!vivo) return;
+      moverPelitos(pelitos.current);
+      dibujar();
+      if (!terminado.current) {
+        if (inicio.current !== null) {
+          const quedan = Math.max(0, duracion - (ahora - inicio.current) / 1000);
+          setRestante(Math.ceil(quedan));
+          if (quedan <= 0) terminar();
         }
-      }
-      if (ahora - ultimoAvance > 180) {
-        ultimoAvance = ahora;
-        setProgreso(avance(estado.current));
+        if (ahora - ultimoAvance > 180) {
+          ultimoAvance = ahora;
+          const a = avance(estado.current);
+          // Campanita la primera vez que una parte del pedido queda lista.
+          for (const r of requisitos(pedido)) {
+            if (a[r.clave] >= LISTO && !listos.current.has(r.clave)) {
+              listos.current.add(r.clave);
+              if (inicio.current !== null) sonido.campana();
+            }
+          }
+          setProgreso(a);
+        }
+      } else if (pelitos.current.every((p) => p.quieto)) {
+        return;
       }
       cuadro = requestAnimationFrame(pintar);
     };
@@ -190,7 +266,7 @@ export default function ModoBarbero({ pedido, partida, onOtraVez }: Props) {
       vivo = false;
       cancelAnimationFrame(cuadro);
     };
-  }, [resultado, terminar]);
+  }, [duracion, pedido, sonido, terminar]);
 
   // Resolución del canvas según su tamaño en pantalla y la densidad de píxeles.
   useEffect(() => {
@@ -201,6 +277,7 @@ export default function ModoBarbero({ pedido, partida, onOtraVez }: Props) {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(ancho * dpr);
       canvas.height = Math.round(((ancho * LIENZO.alto) / LIENZO.ancho) * dpr);
+      pintarUnaVez.current();
     };
     ajustar();
     const obs = new ResizeObserver(ajustar);
@@ -221,26 +298,24 @@ export default function ModoBarbero({ pedido, partida, onOtraVez }: Props) {
     return { x: ((e.clientX - r.left) / r.width) * LIENZO.ancho, y: ((e.clientY - r.top) / r.height) * LIENZO.alto };
   }
 
-  function aplicar(p: Punto) {
-    const h = herramientaRef.current;
-    const cortes = pasar(estado.current, h, p, guardaRef.current);
+  /** Pelitos que caen, sonido y un toque de vibración por lo que cortó el trazo. */
+  function efecto(h: Herramienta, cortes: Corte[]) {
     for (const c of cortes) {
       const m = estado.current.mechones[c.mechon]!;
       soltarPelitos(pelitos.current, punta(m), c.antes - c.despues, Math.random);
     }
-    if (cortes.length > 0) {
-      if (h === "tijera") sonido.tijeretazo();
-      if (h === "navaja") sonido.navaja();
-      const ahora = performance.now();
-      if (ahora - ultimoVibrar.current > 90) {
-        ultimoVibrar.current = ahora;
-        navigator.vibrate?.(6);
-      }
+    if (cortes.length === 0) return;
+    if (h === "tijera") sonido.tijeretazo();
+    if (h === "navaja") sonido.navaja();
+    const ahora = performance.now();
+    if (ahora - ultimoVibrar.current > 90) {
+      ultimoVibrar.current = ahora;
+      navigator.vibrate?.(6);
     }
   }
 
   function bajar(e: PointerEvent<HTMLCanvasElement>) {
-    if (resultado) return;
+    if (terminado.current) return;
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
@@ -253,34 +328,36 @@ export default function ModoBarbero({ pedido, partida, onOtraVez }: Props) {
     presionado.current = true;
     const p = aModelo(e);
     puntero.current = p;
-    if (herramientaRef.current === "maquina") sonido.zumbar(true);
-    aplicar(p);
+    // El trazo entero va con la herramienta con que empezó, igual que en la jugada guardada.
+    const h = herramientaRef.current;
+    trazo.current = h;
+    if (h === "maquina") sonido.zumbar(true);
+    efecto(h, grabadora.current.bajar(h, guardaRef.current, p, performance.now() - inicio.current));
   }
 
   function mover(e: PointerEvent<HTMLCanvasElement>) {
-    if (!presionado.current) return;
+    if (!presionado.current || terminado.current || inicio.current === null) return;
     const p = aModelo(e);
-    const antes = puntero.current ?? p;
-    // Pasos cortos entre un evento y otro para no saltarse mechones en un trazo rápido.
-    const pasos = Math.max(1, Math.ceil(Math.hypot(p.x - antes.x, p.y - antes.y) / 3));
-    for (let i = 1; i <= pasos; i++) aplicar({ x: antes.x + ((p.x - antes.x) * i) / pasos, y: antes.y + ((p.y - antes.y) * i) / pasos });
     puntero.current = p;
+    efecto(trazo.current, grabadora.current.mover(p, performance.now() - inicio.current));
   }
 
   function subir() {
     presionado.current = false;
+    grabadora.current.subir();
     sonido.zumbar(false);
   }
 
   function enviar(e: FormEvent) {
     e.preventDefault();
-    if (!resultado || !partida) return;
+    if (!resultado || !partida || !jugada.current) return;
     setError(null);
+    const datos = { partida, apodo, jugada: jugada.current };
     iniciar(async () => {
       try {
-        const r = await entrarAlRanking({ partida, apodo, puntaje: resultado.total, estrellas: resultado.estrellas, pedido: pedido.id });
+        const r = await entrarAlRanking(datos);
         if (r.ok) {
-          setEntrada({ posicion: r.posicion, codigo: r.codigo });
+          setEntrada({ posicion: r.posicion, codigo: r.codigo, puntaje: r.puntaje });
           router.refresh();
         } else {
           setError(MENSAJES[r.error]);
@@ -295,11 +372,13 @@ export default function ModoBarbero({ pedido, partida, onOtraVez }: Props) {
     if (!resultado) return;
     setCompartiendo(true);
     try {
-      const blob = await imagenParaCompartir(estado.current, resultado, { marca: marca.nombre, sitio: new URL(marca.sitio).host });
+      const subtitulo = modo === "mes" ? "El corte del mes" : `Corte n.º ${pedido.numero} de 100`;
+      const blob = await imagenParaCompartir(estado.current, resultado, { marca: marca.nombre, sitio: new URL(marca.sitio).host, subtitulo });
       if (!blob) return;
       const archivo = new File([blob], "modo-barbero.png", { type: "image/png" });
       // El enlace va en el texto: varias apps ignoran «url» cuando también se comparte una imagen.
-      const texto = `Saqué ${resultado.total} puntos en Modo barbero de ${marca.nombre}. ¿Me ganas? ${marca.sitio}`;
+      const cual = modo === "mes" ? "el corte del mes" : `el corte n.º ${pedido.numero}`;
+      const texto = `Saqué ${resultado.total} puntos en ${cual} de Modo barbero de ${marca.nombre}. ¿Me ganas? ${marca.sitio}`;
       if (navigator.canShare?.({ files: [archivo] })) {
         await navigator.share({ files: [archivo], title: "Modo barbero", text: texto }).catch(() => undefined);
       } else {
@@ -322,24 +401,34 @@ export default function ModoBarbero({ pedido, partida, onOtraVez }: Props) {
       <div className={s.ficha}>
         <div className={s.fichaCabeza}>
           <p className={s.fichaPedido}>
-            {pedido.nombre} <span>el pedido de hoy</span>
+            {pedido.nombre} <span>{modo === "mes" ? "el corte del mes" : `corte n.º ${pedido.numero} de 100`}</span>
           </p>
-          <p className={s.reloj} aria-live="off">
-            <span className={s.oculto}>Quedan </span>
-            {reloj(restante)}
-          </p>
+          <div className={s.relojFila}>
+            {!resultado && (
+              <button type="button" className={s.sonido} aria-pressed={sonido.activo} aria-label="Sonido" onClick={sonido.alternar}>
+                <IconoSonido activo={sonido.activo} />
+              </button>
+            )}
+            <p className={s.reloj} aria-live="off">
+              <span className={s.oculto}>Quedan </span>
+              {reloj(restante)}
+            </p>
+          </div>
         </div>
         <div className={s.mecha} aria-hidden="true">
-          <span style={{ transform: `scaleX(${restante / DURACION_S})` }} />
+          <span style={{ transform: `scaleX(${restante / duracion})` }} />
         </div>
-        <ul className={s.requisitos}>
-          {lista.map((r) => (
-            <li key={r.clave} className={progreso[r.clave] >= LISTO ? s.hecho : undefined}>
-              <Marca hecho={progreso[r.clave] >= LISTO} />
-              {r.texto}
-            </li>
-          ))}
-        </ul>
+        <div className={s.pedidoFila}>
+          <ul className={s.requisitos}>
+            {lista.map((r) => (
+              <li key={r.clave} className={progreso[r.clave] >= LISTO ? s.hecho : undefined}>
+                <Marca hecho={progreso[r.clave] >= LISTO} />
+                {r.texto}
+              </li>
+            ))}
+          </ul>
+          <Referencia pedido={pedido} />
+        </div>
       </div>
 
       <div className={s.escena}>
@@ -376,7 +465,7 @@ export default function ModoBarbero({ pedido, partida, onOtraVez }: Props) {
           <div className={s.filaMando}>
             {herramienta === "maquina" ? (
               <div className={s.guardas} role="radiogroup" aria-label="Guarda de la máquina">
-                {([1, 2, 3] as const).map((g) => (
+                {GUARDAS.map((g) => (
                   <button key={g} type="button" role="radio" aria-checked={guarda === g} className={s.guarda} onClick={() => setGuarda(g)}>
                     #{g}
                   </button>
@@ -385,9 +474,6 @@ export default function ModoBarbero({ pedido, partida, onOtraVez }: Props) {
             ) : (
               <span />
             )}
-            <button type="button" className={s.sonido} aria-pressed={sonido.activo} onClick={sonido.alternar}>
-              Sonido
-            </button>
             <button type="button" className={s.listo} onClick={terminar} disabled={!empezado}>
               Listo
             </button>
@@ -402,31 +488,34 @@ export default function ModoBarbero({ pedido, partida, onOtraVez }: Props) {
               <small>puntos</small>
             </p>
             <dl className={s.desglose}>
-              <div>
-                <dt>Lados</dt>
-                <dd>{resultado.lados}</dd>
-              </div>
-              <div>
-                <dt>Arriba</dt>
-                <dd>{resultado.arriba}</dd>
-              </div>
-              {pedido.linea && (
-                <div>
-                  <dt>Línea</dt>
-                  <dd>{resultado.linea}</dd>
+              {lista.map(({ clave }) => (
+                <div key={clave}>
+                  <dt>{NOMBRE_PARTE[clave]}</dt>
+                  <dd>{resultado[clave]}</dd>
                 </div>
-              )}
-              {pedido.cera && (
-                <div>
-                  <dt>Cera</dt>
-                  <dd>{resultado.cera}</dd>
-                </div>
-              )}
+              ))}
               <div>
                 <dt>Tiempo</dt>
                 <dd>{resultado.tiempo}</dd>
               </div>
             </dl>
+            {marcaPersonal && (
+              <p className={s.marcaPersonal}>
+                {marcaPersonal.record ? (
+                  <strong>Récord tuyo en este corte</strong>
+                ) : (
+                  !marcaPersonal.primera && <>Tu mejor en este corte: {marcaPersonal.mejor}</>
+                )}
+                {marcaPersonal.racha > 1 && (
+                  <>
+                    {!marcaPersonal.primera || marcaPersonal.record ? " · " : ""}
+                    {marcaPersonal.racha} días seguidos
+                  </>
+                )}
+                {(!marcaPersonal.primera || marcaPersonal.racha > 1) && <br />}
+                {marcaPersonal.coleccion} de 100 cortes con tres estrellas
+              </p>
+            )}
           </div>
           <Link href="/reservar" className={s.reservarCorte}>
             Reservar este corte de verdad
@@ -439,14 +528,23 @@ export default function ModoBarbero({ pedido, partida, onOtraVez }: Props) {
               Otra vez
             </button>
           </div>
-          {partida ? (
+          {modo === "dia" ? (
+            onCorteDelMes && (
+              <button type="button" className={s.alMes} onClick={onCorteDelMes}>
+                Juega el corte del mes por un corte gratis
+              </button>
+            )
+          ) : partida ? (
             entrada ? (
               <div className={s.puesto} role="status">
-                <p>{entrada.posicion ? `Quedaste de #${entrada.posicion} este mes.` : "Ya estás en el ranking del mes."}</p>
-                <p className={s.reclamo}>
-                  Código para reclamar el premio <strong className={s.codigo}>{entrada.codigo}</strong>
+                <p>
+                  {entrada.posicion ? `Quedaste de #${entrada.posicion} este mes` : "Ya estás en el ranking del mes"} con{" "}
+                  {plural(entrada.puntaje, "punto", "puntos")}.
                 </p>
-                <p className={s.captura}>Guárdalo con una captura: sin él no se entrega el premio.</p>
+                <p className={s.reclamo}>
+                  Código para reclamar el corte gratis <strong className={s.codigo}>{entrada.codigo}</strong>
+                </p>
+                <p className={s.captura}>Guárdalo con una captura: sin él no se entrega el corte gratis.</p>
               </div>
             ) : (
               <form className={s.ranking} onSubmit={enviar} noValidate>

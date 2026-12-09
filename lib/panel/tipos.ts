@@ -528,7 +528,8 @@ export type PantallaCrecer = {
 
 export type PuntajeConcurso = { id: Id; apodo: string; puntaje: number; estrellas: number; codigo: string; oculto: boolean; creadoEn: string };
 
-export type PantallaConcurso = { mes: string; premio: string | null; puntajes: PuntajeConcurso[] };
+/** Puntajes del corte del mes y los tres primeros del mes pasado (a quien se le entrega el corte gratis). */
+export type PantallaConcurso = { mes: string; puntajes: PuntajeConcurso[]; anterior: { mes: string; puntajes: PuntajeConcurso[] } };
 
 /** Resultado de una acción del panel. El mensaje de error ya está listo para mostrarse. */
 export type Resultado<T> = { ok: true; datos: T } | { ok: false; error: string };
